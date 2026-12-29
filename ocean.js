@@ -10,6 +10,8 @@
   const WAKE_TIERS = 3;
   const FISH_TIERS = 4;
   const SWIMMER_TIERS = 6;
+  const RIM_PAD = 34;
+  const RIM_LEVELS = 24;
   const SWIMMER_SCALES = [0.68, 0.78, 0.88, 1.0];
   const SUB_POINTS = [
     [0.25, 0.25],
@@ -95,6 +97,24 @@
     out.y = (-0.0036 * Math.cos(ax) * Math.cos(ay) - 0.0023 * Math.cos(diag)) * 2800;
   }
 
+  function traceRoundedRect(targetCtx, x, y, w, h, r) {
+    const cr = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
+    if (typeof targetCtx.roundRect === 'function') {
+      targetCtx.roundRect(x, y, w, h, cr);
+      return;
+    }
+    targetCtx.moveTo(x + cr, y);
+    targetCtx.lineTo(x + w - cr, y);
+    targetCtx.arcTo(x + w, y, x + w, y + cr, cr);
+    targetCtx.lineTo(x + w, y + h - cr);
+    targetCtx.arcTo(x + w, y + h, x + w - cr, y + h, cr);
+    targetCtx.lineTo(x + cr, y + h);
+    targetCtx.arcTo(x, y + h, x, y + h - cr, cr);
+    targetCtx.lineTo(x, y + cr);
+    targetCtx.arcTo(x, y, x + cr, y, cr);
+    targetCtx.closePath();
+  }
+
   function create(canvas, initialTheme) {
     const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
     if (!ctx) {
@@ -106,8 +126,31 @@
 
     const bgCanvas = document.createElement('canvas');
     const bgCtx = bgCanvas.getContext('2d');
+    const rimCanvas = document.createElement('canvas');
+    const rimCtx = rimCanvas.getContext('2d');
+    const maskCanvas = document.createElement('canvas');
+    const maskCtx = maskCanvas.getContext('2d');
+    const innerMaskCanvas = document.createElement('canvas');
+    const innerMaskCtx = innerMaskCanvas.getContext('2d');
+    const workCanvas = document.createElement('canvas');
+    const workCtx = workCanvas.getContext('2d');
+    const lightCanvas = document.createElement('canvas');
+    const lightCtx = lightCanvas.getContext('2d');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const useRoundRect = typeof ctx.roundRect === 'function';
+
+    if (rimCtx) {
+      rimCanvas.setAttribute('aria-hidden', 'true');
+      rimCanvas.style.position = 'fixed';
+      rimCanvas.style.left = '0px';
+      rimCanvas.style.top = '0px';
+      rimCanvas.style.zIndex = '3';
+      rimCanvas.style.pointerEvents = 'none';
+      rimCanvas.style.display = 'block';
+      if (canvas.parentNode) {
+        canvas.parentNode.insertBefore(rimCanvas, canvas.nextSibling);
+      }
+    }
 
     let theme = initialTheme === 'dark' ? 'dark' : 'light';
     let canvasLeft = 0;
@@ -127,6 +170,27 @@
     let rafId = 0;
     let disposed = false;
     let frameStamp = 0;
+
+    // Dashboard card rim-glow state
+    let cardRims = [];
+    let rimLeft = 0;
+    let rimTop = 0;
+    let rimW = 0;
+    let rimH = 0;
+    let dashW = 0;
+    let dashH = 0;
+    let dashC0 = 0;
+    let dashC1 = -1;
+    let dashR0 = 0;
+    let dashR1 = -1;
+    let rimDirty = false;
+    let syncCardRaf = 0;
+    let glowOutR = 76;
+    let glowInR = 42;
+    const glowCellC = [];
+    const glowCellR = [];
+    const glowCellLum = [];
+    let glowCellCount = 0;
 
     let swimmers = [];
     let fish = [];
@@ -288,9 +352,260 @@
       }
 
       paintBackground();
+      syncCardRects();
       if (reducedMotion.matches) {
         drawStill();
       }
+    }
+
+    function buildCardRim(rect, radius, offsetX, offsetY) {
+      const rx = rect.left - offsetX;
+      const ry = rect.top - offsetY;
+      const rw = rect.width;
+      const rh = rect.height;
+      const bx = rx + 0.5;
+      const by = ry + 0.5;
+      const bw = Math.max(0, rw - 1);
+      const bh = Math.max(0, rh - 1);
+      const br = Math.max(0, Math.min(radius, rw * 0.5, rh * 0.5) - 0.5);
+      const sw = Math.max(0, bw - br * 2);
+      const sh = Math.max(0, bh - br * 2);
+      const arc = br * Math.PI * 0.5;
+
+      const c1 = sw;
+      const c2 = c1 + arc;
+      const c3 = c2 + sh;
+      const c4 = c3 + arc;
+      const c5 = c4 + sw;
+      const c6 = c5 + arc;
+      const c7 = c6 + sh;
+      const perimeter = c7 + arc;
+
+      const count = Math.max(24, Math.round(perimeter / 10));
+      const ds = perimeter / count;
+      const ptsX = new Float32Array(count);
+      const ptsY = new Float32Array(count);
+
+      for (let i = 0; i < count; i += 1) {
+        const s = i * ds;
+        if (s < c1) {
+          ptsX[i] = bx + br + s;
+          ptsY[i] = by;
+        } else if (s < c2) {
+          const ang = -Math.PI * 0.5 + (br > 0 ? (s - c1) / br : 0);
+          ptsX[i] = bx + bw - br + Math.cos(ang) * br;
+          ptsY[i] = by + br + Math.sin(ang) * br;
+        } else if (s < c3) {
+          ptsX[i] = bx + bw;
+          ptsY[i] = by + br + (s - c2);
+        } else if (s < c4) {
+          const ang = br > 0 ? (s - c3) / br : 0;
+          ptsX[i] = bx + bw - br + Math.cos(ang) * br;
+          ptsY[i] = by + bh - br + Math.sin(ang) * br;
+        } else if (s < c5) {
+          ptsX[i] = bx + br + sw - (s - c4);
+          ptsY[i] = by + bh;
+        } else if (s < c6) {
+          const ang = Math.PI * 0.5 + (br > 0 ? (s - c5) / br : 0);
+          ptsX[i] = bx + br + Math.cos(ang) * br;
+          ptsY[i] = by + bh - br + Math.sin(ang) * br;
+        } else if (s < c7) {
+          ptsX[i] = bx;
+          ptsY[i] = by + br + sh - (s - c6);
+        } else {
+          const ang = Math.PI + (br > 0 ? (s - c7) / br : 0);
+          ptsX[i] = bx + br + Math.cos(ang) * br;
+          ptsY[i] = by + br + Math.sin(ang) * br;
+        }
+      }
+
+      return {
+        vx: rect.left - canvasLeft,
+        vy: rect.top - canvasTop,
+        vw: rw,
+        vh: rh,
+        bx,
+        by,
+        bw,
+        bh,
+        br,
+        c1,
+        c2,
+        c3,
+        c4,
+        c5,
+        c6,
+        c7,
+        perimeter,
+        count,
+        ds,
+        ptsX,
+        ptsY,
+        peak: new Float32Array(count),
+        sum: new Float32Array(count),
+        smooth: new Float32Array(count),
+        maxEnergy: 0
+      };
+    }
+
+    function paintCardMasks() {
+      if (!maskCtx || !innerMaskCtx || !workCtx || !lightCtx || rimW < 1 || rimH < 1) {
+        return;
+      }
+      const pw = Math.round(rimW * dpr);
+      const ph = Math.round(rimH * dpr);
+      maskCanvas.width = pw;
+      maskCanvas.height = ph;
+      innerMaskCanvas.width = pw;
+      innerMaskCanvas.height = ph;
+      workCanvas.width = pw;
+      workCanvas.height = ph;
+      lightCanvas.width = Math.max(1, Math.round(rimW * 0.5));
+      lightCanvas.height = Math.max(1, Math.round(rimH * 0.5));
+
+      maskCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      maskCtx.clearRect(0, 0, rimW, rimH);
+      maskCtx.strokeStyle = '#ffffff';
+      const layers = [
+        ['blur(11px)', 14, 0.16],
+        ['blur(5px)', 6, 0.24],
+        ['blur(1.8px)', 2.6, 0.36],
+        ['blur(0.6px)', 1.4, 0.56]
+      ];
+      for (let l = 0; l < layers.length; l += 1) {
+        maskCtx.filter = layers[l][0];
+        maskCtx.lineWidth = layers[l][1];
+        maskCtx.globalAlpha = layers[l][2];
+        maskCtx.beginPath();
+        for (let i = 0; i < cardRims.length; i += 1) {
+          const card = cardRims[i];
+          traceRoundedRect(maskCtx, card.bx, card.by, card.bw, card.bh, card.br);
+        }
+        maskCtx.stroke();
+      }
+      maskCtx.filter = 'none';
+      maskCtx.globalAlpha = 1;
+
+      innerMaskCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      innerMaskCtx.clearRect(0, 0, rimW, rimH);
+      innerMaskCtx.strokeStyle = '#ffffff';
+      const innerLayers = [
+        ['blur(2.5px)', 4.0, 0.40],
+        ['blur(0.8px)', 1.8, 0.72]
+      ];
+      for (let l = 0; l < innerLayers.length; l += 1) {
+        innerMaskCtx.filter = innerLayers[l][0];
+        innerMaskCtx.lineWidth = innerLayers[l][1];
+        innerMaskCtx.globalAlpha = innerLayers[l][2];
+        innerMaskCtx.beginPath();
+        for (let i = 0; i < cardRims.length; i += 1) {
+          const card = cardRims[i];
+          if (card.bw > 4 && card.bh > 4) {
+            traceRoundedRect(
+              innerMaskCtx,
+              card.bx + 1.5,
+              card.by + 1.5,
+              card.bw - 3,
+              card.bh - 3,
+              Math.max(0, card.br - 1.5)
+            );
+          }
+        }
+        innerMaskCtx.stroke();
+      }
+      innerMaskCtx.filter = 'none';
+      innerMaskCtx.globalAlpha = 1;
+    }
+
+    function syncCardRects() {
+      if (!rimCtx || disposed) {
+        return;
+      }
+      const nodes = document.querySelectorAll('#dashboard .card');
+      const items = [];
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+
+      for (let i = 0; i < nodes.length; i += 1) {
+        const node = nodes[i];
+        const rect = node.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) {
+          continue;
+        }
+        const style = window.getComputedStyle(node);
+        const radius = parseFloat(style.borderTopLeftRadius) || 0;
+        items.push({ rect, radius });
+        if (rect.left < minX) minX = rect.left;
+        if (rect.top < minY) minY = rect.top;
+        if (rect.right > maxX) maxX = rect.right;
+        if (rect.bottom > maxY) maxY = rect.bottom;
+      }
+
+      if (items.length === 0) {
+        cardRims = [];
+        dashW = 0;
+        dashH = 0;
+        dashC0 = 0;
+        dashC1 = -1;
+        dashR0 = 0;
+        dashR1 = -1;
+        rimW = 0;
+        rimH = 0;
+        rimCanvas.width = 0;
+        rimCanvas.height = 0;
+        rimDirty = false;
+        return;
+      }
+
+      dashW = maxX - minX;
+      dashH = maxY - minY;
+      rimLeft = Math.floor(minX - RIM_PAD);
+      rimTop = Math.floor(minY - RIM_PAD);
+      rimW = Math.ceil(maxX - minX + RIM_PAD * 2);
+      rimH = Math.ceil(maxY - minY + RIM_PAD * 2);
+
+      rimCanvas.style.left = rimLeft + 'px';
+      rimCanvas.style.top = rimTop + 'px';
+      rimCanvas.style.width = rimW + 'px';
+      rimCanvas.style.height = rimH + 'px';
+      rimCanvas.width = Math.round(rimW * dpr);
+      rimCanvas.height = Math.round(rimH * dpr);
+
+      const prevRims = cardRims;
+      const nextRims = [];
+      for (let i = 0; i < items.length; i += 1) {
+        const rim = buildCardRim(items[i].rect, items[i].radius, rimLeft, rimTop);
+        if (prevRims.length === items.length && prevRims[i].count === rim.count) {
+          rim.smooth.set(prevRims[i].smooth);
+          rim.maxEnergy = prevRims[i].maxEnergy;
+        }
+        nextRims.push(rim);
+      }
+      cardRims = nextRims;
+      paintCardMasks();
+
+      glowOutR = clamp(cellStep * 10, 76, 96);
+      glowInR = clamp(cellStep * 5.5, 42, 54);
+      dashC0 = Math.max(0, Math.floor((minX - canvasLeft - glowOutR) / cellStep));
+      dashC1 = Math.min(cols - 1, Math.floor((maxX - canvasLeft + glowOutR) / cellStep));
+      dashR0 = Math.max(0, Math.floor((minY - canvasTop - glowOutR) / cellStep));
+      dashR1 = Math.min(rows - 1, Math.floor((maxY - canvasTop + glowOutR) / cellStep));
+      rimDirty = true;
+    }
+
+    function scheduleCardSync() {
+      if (syncCardRaf || disposed) {
+        return;
+      }
+      syncCardRaf = requestAnimationFrame(() => {
+        syncCardRaf = 0;
+        syncCardRects();
+        if (reducedMotion.matches) {
+          renderCardGlows();
+        }
+      });
     }
 
     function rebuildHash() {
@@ -575,9 +890,11 @@
           }
         }
 
-        // Soft elliptical avoidance around the centered Bento dashboard
-        const ex = (hx - cxW) / (width * 0.33);
-        const ey = (hy - cyW) / (height * 0.23);
+        // Soft elliptical avoidance hugging the centered Bento dashboard
+        const avoidRx = dashW > 0 ? Math.min(width * 0.33, dashW * 0.5 + 24) : width * 0.33;
+        const avoidRy = dashH > 0 ? Math.min(height * 0.23, dashH * 0.5 + 18) : height * 0.23;
+        const ex = (hx - cxW) / Math.max(1, avoidRx);
+        const ey = (hy - cyW) / Math.max(1, avoidRy);
         const e2 = ex * ex + ey * ey;
         if (e2 < 1) {
           const e = Math.sqrt(e2) || 0.001;
@@ -885,7 +1202,280 @@
       ctx.fill();
     }
 
-    function renderFrame(dt) {
+    function pushGlowCell(c, r, lum) {
+      if (c < dashC0 || c > dashC1 || r < dashR0 || r > dashR1 || lum <= 0.04) {
+        return;
+      }
+      glowCellC[glowCellCount] = c;
+      glowCellR[glowCellCount] = r;
+      glowCellLum[glowCellCount] = lum;
+      glowCellCount += 1;
+    }
+
+    function projectToCardEdge(card, px, py, lum) {
+      const hx = card.vw * 0.5 - 0.5;
+      const hy = card.vh * 0.5 - 0.5;
+      const r = card.br;
+      const dx = px - (card.vx + card.vw * 0.5);
+      const dy = py - (card.vy + card.vh * 0.5);
+      const ihx = Math.max(0, hx - r);
+      const ihy = Math.max(0, hy - r);
+      const qx = clamp(dx, -ihx, ihx);
+      const qy = clamp(dy, -ihy, ihy);
+      const ux = dx - qx;
+      const uy = dy - qy;
+      const ud = Math.hypot(ux, uy);
+
+      let signedDist = 0;
+      let s = 0;
+      if (ud > 0.0001) {
+        signedDist = ud - r;
+        if (signedDist > glowOutR || signedDist < -glowInR) {
+          return;
+        }
+        const ex = qx + (ux / ud) * r;
+        const ey = qy + (uy / ud) * r;
+        if (uy < 0 && ux === 0) {
+          s = ex + ihx;
+        } else if (ux > 0 && uy < 0) {
+          const ang = Math.atan2(uy, ux);
+          s = card.c1 + clamp(ang + Math.PI * 0.5, 0, Math.PI * 0.5) * r;
+        } else if (ux > 0 && uy === 0) {
+          s = card.c2 + (ey + ihy);
+        } else if (ux > 0 && uy > 0) {
+          const ang = Math.atan2(uy, ux);
+          s = card.c3 + clamp(ang, 0, Math.PI * 0.5) * r;
+        } else if (uy > 0 && ux === 0) {
+          s = card.c4 + (ihx - ex);
+        } else if (ux < 0 && uy > 0) {
+          const ang = Math.atan2(uy, ux);
+          s = card.c5 + clamp(ang - Math.PI * 0.5, 0, Math.PI * 0.5) * r;
+        } else if (ux < 0 && uy === 0) {
+          s = card.c6 + (ihy - ey);
+        } else {
+          const ang = Math.atan2(uy, ux);
+          const normAng = ang < 0 ? ang + TAU : ang;
+          s = card.c7 + clamp(normAng - Math.PI, 0, Math.PI * 0.5) * r;
+        }
+      } else {
+        const dTop = hy + dy;
+        const dBot = hy - dy;
+        const dLeft = hx + dx;
+        const dRight = hx - dx;
+        const minD = Math.min(dTop, dBot, dLeft, dRight);
+        signedDist = -minD;
+        if (signedDist < -glowInR) {
+          return;
+        }
+        if (minD === dTop) {
+          s = dx + ihx;
+        } else if (minD === dRight) {
+          s = card.c2 + (dy + ihy);
+        } else if (minD === dBot) {
+          s = card.c4 + (ihx - dx);
+        } else {
+          s = card.c6 + (ihy - dy);
+        }
+      }
+
+      const dist = Math.abs(signedDist);
+      const maxD = signedDist >= 0 ? glowOutR : glowInR;
+      const tNorm = dist / maxD;
+      const falloff = Math.pow(1 - tNorm, 2.2) * (signedDist < 0 ? 0.85 : 1.0);
+      const contrib = lum * falloff;
+      if (contrib <= 0.004) {
+        return;
+      }
+
+      const ds = card.ds;
+      const count = card.count;
+      const P = card.perimeter;
+      const sigma = (28 + dist * 0.65) / ds;
+      const span = Math.min(Math.floor(count * 0.5), Math.ceil(sigma * 2.8));
+      const inv2s2 = 1 / (2 * sigma * sigma);
+      const centerIdx = Math.round(s / ds) % count;
+      let off = s - centerIdx * ds;
+      if (off > P * 0.5) {
+        off -= P;
+      } else if (off < -P * 0.5) {
+        off += P;
+      }
+
+      const peak = card.peak;
+      const sum = card.sum;
+      for (let k = -span; k <= span; k += 1) {
+        const idx = (centerIdx + k + count) % count;
+        const delta = k * ds - off;
+        const e = contrib * Math.exp(-delta * delta * inv2s2);
+        if (e > peak[idx]) {
+          peak[idx] = e;
+        }
+        sum[idx] += e * 0.09;
+      }
+    }
+
+    function updateCardGlows(dt, instant) {
+      if (cardRims.length === 0) {
+        return;
+      }
+      for (let i = 0; i < cardRims.length; i += 1) {
+        cardRims[i].peak.fill(0);
+        cardRims[i].sum.fill(0);
+      }
+
+      const halfStep = cellStep * 0.5;
+      for (let g = 0; g < glowCellCount; g += 1) {
+        const px = glowCellC[g] * cellStep + halfStep;
+        const py = glowCellR[g] * cellStep + halfStep;
+        const lum = glowCellLum[g];
+        for (let i = 0; i < cardRims.length; i += 1) {
+          projectToCardEdge(cardRims[i], px, py, lum);
+        }
+      }
+
+      const atk = instant ? 1 : 1 - Math.exp(-Math.max(0, dt) * 9.5);
+      const rel = instant ? 1 : 1 - Math.exp(-Math.max(0, dt) * 5.0);
+      for (let i = 0; i < cardRims.length; i += 1) {
+        const card = cardRims[i];
+        const peak = card.peak;
+        const sum = card.sum;
+        const smooth = card.smooth;
+        let maxE = 0;
+        for (let k = 0; k < card.count; k += 1) {
+          const target = clamp(peak[k] * 0.88 + Math.min(0.22, sum[k]), 0, 1);
+          const cur = smooth[k];
+          const next = target > cur ? cur + (target - cur) * atk : cur + (target - cur) * rel;
+          smooth[k] = next > 0.002 ? next : 0;
+          if (smooth[k] > maxE) {
+            maxE = smooth[k];
+          }
+        }
+        card.maxEnergy = maxE;
+      }
+    }
+
+    function drawThresholdLayers(targetCtx, color, lineWidth, stepAlpha) {
+      targetCtx.strokeStyle = color;
+      targetCtx.lineWidth = lineWidth;
+      targetCtx.lineCap = 'round';
+      targetCtx.lineJoin = 'round';
+      targetCtx.globalAlpha = stepAlpha;
+
+      for (let c = 0; c < cardRims.length; c += 1) {
+        const card = cardRims[c];
+        if (card.maxEnergy < 0.015) {
+          continue;
+        }
+        const count = card.count;
+        const ptsX = card.ptsX;
+        const ptsY = card.ptsY;
+        const smooth = card.smooth;
+
+        for (let lv = 0; lv < RIM_LEVELS; lv += 1) {
+          const thr = (lv + 0.5) / RIM_LEVELS;
+          if (card.maxEnergy < thr) {
+            break;
+          }
+          targetCtx.beginPath();
+          let drawing = false;
+          for (let i = 0; i < count; i += 1) {
+            const j = i + 1 < count ? i + 1 : 0;
+            const si = smooth[i];
+            const sj = smooth[j];
+            const a = si >= thr;
+            const b = sj >= thr;
+            if (!a && !b) {
+              drawing = false;
+              continue;
+            }
+            if (a && b) {
+              if (!drawing) {
+                targetCtx.moveTo(ptsX[i], ptsY[i]);
+                drawing = true;
+              }
+              targetCtx.lineTo(ptsX[j], ptsY[j]);
+            } else if (!a && b) {
+              const u = (thr - si) / (sj - si || 0.00001);
+              targetCtx.moveTo(ptsX[i] + (ptsX[j] - ptsX[i]) * u, ptsY[i] + (ptsY[j] - ptsY[i]) * u);
+              targetCtx.lineTo(ptsX[j], ptsY[j]);
+              drawing = true;
+            } else {
+              const u = (thr - si) / (sj - si || 0.00001);
+              if (!drawing) {
+                targetCtx.moveTo(ptsX[i], ptsY[i]);
+              }
+              targetCtx.lineTo(ptsX[i] + (ptsX[j] - ptsX[i]) * u, ptsY[i] + (ptsY[j] - ptsY[i]) * u);
+              drawing = false;
+            }
+          }
+          targetCtx.stroke();
+        }
+      }
+      targetCtx.globalAlpha = 1;
+    }
+
+    function paintSoftRibbon(targetCtx, color, lineWidth, stepAlpha, maskImg) {
+      const lw = lightCanvas.width;
+      const lh = lightCanvas.height;
+      lightCtx.setTransform(1, 0, 0, 1, 0, 0);
+      lightCtx.clearRect(0, 0, lw, lh);
+      lightCtx.setTransform(lw / rimW, 0, 0, lh / rimH, 0, 0);
+      drawThresholdLayers(lightCtx, color, lineWidth, stepAlpha);
+
+      targetCtx.globalCompositeOperation = 'source-over';
+      targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+      targetCtx.clearRect(0, 0, targetCtx.canvas.width, targetCtx.canvas.height);
+      targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      targetCtx.filter = 'blur(6px)';
+      targetCtx.drawImage(lightCanvas, 0, 0, rimW, rimH);
+      targetCtx.filter = 'none';
+      targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+      targetCtx.globalCompositeOperation = 'destination-in';
+      targetCtx.drawImage(maskImg, 0, 0);
+      targetCtx.globalCompositeOperation = 'source-over';
+    }
+
+    function renderCardGlows() {
+      if (!rimCtx || !maskCtx || !innerMaskCtx || !workCtx || !lightCtx || rimW < 1 || rimH < 1) {
+        return;
+      }
+      let anyEnergy = false;
+      for (let i = 0; i < cardRims.length; i += 1) {
+        if (cardRims[i].maxEnergy >= 0.015) {
+          anyEnergy = true;
+          break;
+        }
+      }
+      if (!anyEnergy) {
+        if (rimDirty) {
+          rimCtx.setTransform(1, 0, 0, 1, 0, 0);
+          rimCtx.clearRect(0, 0, rimCanvas.width, rimCanvas.height);
+          rimDirty = false;
+        }
+        return;
+      }
+
+      rimDirty = true;
+
+      if (theme === 'dark') {
+        paintSoftRibbon(rimCtx, '#eef2f6', 28, 0.055, maskCanvas);
+        return;
+      }
+
+      rimCtx.globalCompositeOperation = 'source-over';
+      rimCtx.setTransform(1, 0, 0, 1, 0, 0);
+      rimCtx.clearRect(0, 0, rimCanvas.width, rimCanvas.height);
+
+      // Light mode Pass 1: soft translucent rim tint for contrast against white cards
+      paintSoftRibbon(workCtx, '#64705b', 28, 0.038, maskCanvas);
+      rimCtx.drawImage(workCanvas, 0, 0);
+
+      // Light mode Pass 2: soft inner specular bevel highlight
+      paintSoftRibbon(workCtx, '#ffffff', 24, 0.075, innerMaskCanvas);
+      rimCtx.drawImage(workCanvas, 0, 0);
+    }
+
+    function renderFrame(dt, instantGlow) {
       if (cols === 0 || rows === 0) {
         return;
       }
@@ -907,6 +1497,7 @@
       for (let b = 0; b < SWIMMER_TIERS; b += 1) {
         swimmerBuckets[b].length = 0;
       }
+      glowCellCount = 0;
 
       // Bucket schooling fish by brightness tier
       frameStamp += 1;
@@ -921,6 +1512,7 @@
         const brightness = 0.25 + (0.45 * (f.depth - 0.45)) / 0.55 + 0.3 * Math.max(glint, f.alarm);
         const tier = clamp(Math.floor(brightness * FISH_TIERS), 0, FISH_TIERS - 1);
         fishBuckets[tier].push(idx);
+        pushGlowCell(idx % cols, (idx / cols) | 0, Math.pow(brightness, 1.4) * 0.85);
       }
 
       // Bucket swimmer & wake squares in one pass
@@ -945,10 +1537,12 @@
           const finalTone = clamp(tone * depthFactor + mosaic, 0, 0.999);
           const tier = clamp(Math.floor(finalTone * SWIMMER_TIERS), 0, SWIMMER_TIERS - 1);
           swimmerBuckets[tier].push(i);
+          pushGlowCell(i % cols, (i / cols) | 0, Math.pow(finalTone, 1.35));
         } else if (fishMark[i] !== frameStamp && wake[i] > 0.24) {
           const w = wake[i];
           const tier = w >= 0.72 ? 2 : w >= 0.44 ? 1 : 0;
           wakeBuckets[tier].push(i);
+          pushGlowCell(i % cols, (i / cols) | 0, clamp((w - 0.20) * 0.72, 0.08, 0.65));
         }
       }
 
@@ -966,6 +1560,9 @@
       for (let b = 0; b < SWIMMER_TIERS; b += 1) {
         fillSquareBucket(swimmerBuckets[b], palette.swimmer[b]);
       }
+
+      updateCardGlows(dt, Boolean(instantGlow));
+      renderCardGlows();
     }
 
     function drawStill() {
@@ -977,7 +1574,7 @@
           stepSimulation(STEP_SEC);
         }
       }
-      renderFrame(STEP_SEC);
+      renderFrame(STEP_SEC, true);
     }
 
     function shouldAnimate() {
@@ -1073,12 +1670,23 @@
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
+    const cardResizeObserver = new ResizeObserver(scheduleCardSync);
+    const dashboardEl = document.getElementById('dashboard');
+    if (dashboardEl) {
+      cardResizeObserver.observe(dashboardEl);
+      const cardNodes = dashboardEl.querySelectorAll('.card');
+      for (let i = 0; i < cardNodes.length; i += 1) {
+        cardResizeObserver.observe(cardNodes[i]);
+      }
+    }
     document.addEventListener('visibilitychange', onVisibilityChange);
     if (reducedMotion.addEventListener) {
       reducedMotion.addEventListener('change', onMotionChange);
     }
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('scroll', scheduleCardSync, { passive: true });
+    window.addEventListener('resize', scheduleCardSync, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('blur', onPointerLeave);
 
@@ -1097,20 +1705,27 @@
         }
         theme = normalized;
         paintBackground();
-        renderFrame(0);
+        renderFrame(0, false);
       },
       destroy() {
         disposed = true;
         cancelAnimationFrame(rafId);
+        cancelAnimationFrame(syncCardRaf);
         resizeObserver.disconnect();
+        cardResizeObserver.disconnect();
         document.removeEventListener('visibilitychange', onVisibilityChange);
         if (reducedMotion.removeEventListener) {
           reducedMotion.removeEventListener('change', onMotionChange);
         }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerdown', onPointerDown);
+        window.removeEventListener('scroll', scheduleCardSync);
+        window.removeEventListener('resize', scheduleCardSync);
         document.documentElement.removeEventListener('pointerleave', onPointerLeave);
         window.removeEventListener('blur', onPointerLeave);
+        if (rimCanvas.parentNode) {
+          rimCanvas.parentNode.removeChild(rimCanvas);
+        }
       }
     };
   }

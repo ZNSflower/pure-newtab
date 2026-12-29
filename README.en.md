@@ -15,7 +15,7 @@ Ultra-lightweight, 100% offline Manifest V3 New Tab extension for Microsoft Edge
      - **Bookmarks**: Preserves your Bookmarks Bar order, supports nested subfolder navigation (`‹ Folder`), and silently refreshes on tab visibility while keeping your opened folder path.
      - **History**: Focused single-day view (up to 100 entries with local `HH:MM` timestamps), `‹ Today ›` day switcher, instant session cache for past days, and direct jump from any heatmap date.
   3. **Monthly Browsing Activity Heatmap**: 7-column calendar heatmap powered by incremental local `chrome.history` indexing and `chrome.storage.local` caching (active days, visit count, estimated active hours), hover tooltips, `←` / `→` month navigation, and click-to-jump into that day's History.
-- **30fps Pixel-Ocean Background**: Pure offline Canvas 2D simulation rendered with multi-shade rounded squares, featuring swimming whales and schooling fish. Clicking the empty background creates water ripples that scatter nearby fish (moving the cursor also gently scatters fish); capped at 30fps, pauses in background tabs, and respects `prefers-reduced-motion`.
+- **30fps Pixel-Ocean Background**: Pure offline Canvas 2D simulation rendered with multi-shade rounded squares, featuring swimming whales and schooling fish. Clicking the empty background creates water ripples that scatter nearby fish (moving the cursor also gently scatters fish). Nearby squares cast a soft, brightness-proportional gradient glow along the card edges; capped at 30fps, pauses in background tabs, and respects `prefers-reduced-motion`.
 - **Light & Dark Themes**: Follows system preference by default with a bottom-right one-click toggle; Dark mode uses flat neutral Edge gray (`#202020`, zero gradients).
 
 ## Installation
