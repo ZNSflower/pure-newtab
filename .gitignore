@@ -1,0 +1,13 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Packaged extension artifacts & signing keys
+*.zip
+*.crx
+*.pem
+
+# Editor directories
+.vscode/
+.idea/

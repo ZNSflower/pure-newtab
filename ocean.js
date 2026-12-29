@@ -1,0 +1,1119 @@
+(() => {
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const STEP_SEC = 1 / 60;
+  const MAX_STEPS = 4;
+  const MIN_FRAME_MS = 31;
+  const TIME_SCALE = 0.62;
+  const SPINE_LEN = 16;
+  const WAKE_TIERS = 3;
+  const FISH_TIERS = 4;
+  const SWIMMER_TIERS = 6;
+  const SWIMMER_SCALES = [0.68, 0.78, 0.88, 1.0];
+  const SUB_POINTS = [
+    [0.25, 0.25],
+    [0.75, 0.25],
+    [0.25, 0.75],
+    [0.75, 0.75]
+  ];
+
+  const PALETTES = {
+    dark: {
+      swimmer: ['#2c2c2c', '#3b3b3b', '#4f4f4f', '#666666', '#828282', '#a2a2a2'],
+      fish: ['#2d2d2d', '#3a3a3a', '#4d4d4d', '#646464'],
+      wake: ['#272727', '#2f2f2f', '#393939']
+    },
+    light: {
+      swimmer: ['#eeeeee', '#dcdcdc', '#c4c4c4', '#a6a6a6', '#868686', '#666666'],
+      fish: ['#ebebeb', '#dcdcdc', '#c6c6c6', '#a8a8a8'],
+      wake: ['#f5f5f5', '#ececec', '#e0e0e0']
+    }
+  };
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function rand(lo, hi) {
+    return lo + Math.random() * (hi - lo);
+  }
+
+  function smoothstep(e0, e1, x) {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  function wrapAngleDiff(a, b) {
+    let d = (b - a) % TAU;
+    if (d > Math.PI) {
+      d -= TAU;
+    } else if (d < -Math.PI) {
+      d += TAU;
+    }
+    return d;
+  }
+
+  function cellHash(x, y, seed) {
+    let h =
+      Math.imul(x | 0, 374761393) ^
+      Math.imul(y | 0, 668265263) ^
+      Math.imul(seed | 0, 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+
+  function pointInTriangle(px, py, ax, ay, bx, by, cx, cy) {
+    const d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+    const d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+    const d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+    const hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
+    const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
+    return !(hasNeg && hasPos);
+  }
+
+  function bodyHalfWidth(s) {
+    if (s < 0.15) {
+      return 0.092 * Math.pow(Math.sin((s / 0.15) * (Math.PI / 2)), 0.9);
+    }
+    if (s < 0.32) {
+      return 0.092 + 0.015 * smoothstep(0.15, 0.32, s);
+    }
+    if (s < 0.84) {
+      return 0.018 + 0.089 * Math.pow(1 - (s - 0.32) / 0.52, 1.25);
+    }
+    const k = (s - 0.84) / 0.16;
+    return 0.018 * (1 - k) + 0.011 * Math.sin(k * Math.PI);
+  }
+
+  function computeFlow(x, y, t, out) {
+    const ax = x * 0.0036 + t * 0.06;
+    const ay = y * 0.0031 - t * 0.045;
+    const diag = (x + y) * 0.0046 + t * 0.085;
+    out.x = (-0.0031 * Math.sin(ax) * Math.sin(ay) + 0.0023 * Math.cos(diag)) * 2800;
+    out.y = (-0.0036 * Math.cos(ax) * Math.cos(ay) - 0.0023 * Math.cos(diag)) * 2800;
+  }
+
+  function create(canvas, initialTheme) {
+    const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
+    if (!ctx) {
+      return {
+        setTheme() {},
+        destroy() {}
+      };
+    }
+
+    const bgCanvas = document.createElement('canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const useRoundRect = typeof ctx.roundRect === 'function';
+
+    let theme = initialTheme === 'dark' ? 'dark' : 'light';
+    let canvasLeft = 0;
+    let canvasTop = 0;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let cellStep = 9;
+    let cellGap = 2;
+    let squareSize = 7;
+    let cornerRadius = 1.5;
+    let cols = 0;
+    let rows = 0;
+    let simTime = 0;
+    let accumulator = 0;
+    let lastFrameMs = 0;
+    let rafId = 0;
+    let disposed = false;
+    let frameStamp = 0;
+
+    let swimmers = [];
+    let fish = [];
+    const pointer = { x: 0, y: 0, active: false };
+    const flowScratch = { x: 0, y: 0 };
+
+    // Spatial hash arrays for O(N) fish neighbourhood queries
+    let hashRadius = 54;
+    let hashCols = 0;
+    let hashRows = 0;
+    let hashHead = new Int32Array(0);
+    let hashNext = new Int32Array(0);
+
+    // Per-cell raster buffers
+    let swimmerKind = new Uint8Array(0); // 0 empty, 1 body, 2 edge, 3 ridge, 4 fin, 5 eye
+    let swimmerShade = new Float32Array(0);
+    let swimmerKey = new Uint32Array(0);
+    let swimmerDepth = new Float32Array(0);
+    let fishMark = new Uint32Array(0);
+    let wake = new Float32Array(0);
+    let wakeTmp = new Float32Array(0);
+
+    const wakeBuckets = Array.from({ length: WAKE_TIERS }, () => []);
+    const fishBuckets = Array.from({ length: FISH_TIERS }, () => []);
+    const swimmerBuckets = Array.from({ length: SWIMMER_TIERS }, () => []);
+
+    // Reusable render spine buffers
+    const renderSpine = new Float32Array(SPINE_LEN * 2);
+    const renderArc = new Float32Array(SPINE_LEN);
+    let arcTotal = 1;
+    let finLeftReach = 0;
+    let finRightReach = 0;
+
+    // Scratch output for sampleSwimmer
+    let hitKind = 0;
+    let hitShade = 0;
+    let hitS = 0;
+    let hitV = 0;
+    let hitDist = 0;
+
+    function paintBackground() {
+      if (!bgCtx || width < 1 || height < 1) {
+        return;
+      }
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bgCtx.fillStyle = theme === 'dark' ? '#202020' : '#ffffff';
+      bgCtx.fillRect(0, 0, width, height);
+    }
+
+    function seedEcosystem() {
+      const minSide = Math.min(width, height);
+      const baseLen = clamp(minSide * 0.48, 190, 460);
+
+      swimmers = [];
+      for (let i = 0; i < SWIMMER_SCALES.length; i += 1) {
+        const depth = SWIMMER_SCALES[i];
+        const length = baseLen * depth;
+        const orbitDir = i % 2 === 0 ? 1 : -1;
+        const orbitR = minSide * rand(0.32, 0.43);
+        const angle = (i / SWIMMER_SCALES.length) * TAU + rand(-0.35, 0.35);
+        const x = width * 0.5 + Math.cos(angle) * orbitR * (width / Math.max(1, minSide)) * 0.92;
+        const y = height * 0.5 + Math.sin(angle) * orbitR;
+        const heading = angle + orbitDir * (Math.PI * 0.5);
+        const nodes = new Float32Array(SPINE_LEN * 2);
+        const seg = length / (SPINE_LEN - 1);
+        for (let k = 0; k < SPINE_LEN; k += 1) {
+          nodes[k * 2] = x - Math.cos(heading) * seg * k;
+          nodes[k * 2 + 1] = y - Math.sin(heading) * seg * k;
+        }
+        swimmers.push({
+          id: i + 1,
+          depth,
+          length,
+          nodes,
+          heading,
+          speed: 28 + length * 0.04,
+          phase: rand(0, TAU),
+          turn: 0,
+          wander: rand(-0.4, 0.4),
+          orbitDir,
+          orbitR
+        });
+      }
+
+      const targetFish = clamp(Math.round((width * height) / 6200), 70, 210);
+      const schoolCount = targetFish < 120 ? 5 : targetFish < 170 ? 6 : 7;
+      fish = [];
+      let remaining = targetFish;
+      for (let s = 0; s < schoolCount && remaining > 0; s += 1) {
+        const schoolsLeft = schoolCount - s;
+        const size = schoolsLeft === 1
+          ? remaining
+          : Math.max(8, Math.min(remaining, Math.round(remaining / schoolsLeft + rand(-5, 5))));
+        remaining -= size;
+        const cx = rand(width * 0.08, width * 0.92);
+        const cy = rand(height * 0.08, height * 0.92);
+        const baseHeading = (Math.random() < 0.5 ? 0 : Math.PI) + rand(-0.45, 0.45);
+        const cruise = rand(30, 44);
+        const spreadX = cellStep * Math.sqrt(size) * 1.8;
+        const spreadY = cellStep * Math.sqrt(size) * 1.0;
+        for (let k = 0; k < size; k += 1) {
+          const speed = cruise * rand(0.9, 1.12);
+          const heading = baseHeading + rand(-0.18, 0.18);
+          fish.push({
+            x: cx + rand(-spreadX, spreadX),
+            y: cy + rand(-spreadY, spreadY),
+            vx: Math.cos(heading) * speed,
+            vy: Math.sin(heading) * speed,
+            cruise,
+            alarm: 0,
+            turn: 0,
+            depth: rand(0.45, 1)
+          });
+        }
+      }
+      hashNext = new Int32Array(fish.length);
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) {
+        return;
+      }
+      const firstInit = width === 0;
+      canvasLeft = rect.left;
+      canvasTop = rect.top;
+      width = rect.width;
+      height = rect.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cellStep = clamp(Math.round(width / 185), 7, 10);
+      cellGap = cellStep >= 8 ? 2 : 1;
+      squareSize = cellStep - cellGap;
+      cornerRadius = cellStep >= 9 ? 1.5 : 1;
+      cols = Math.ceil(width / cellStep);
+      rows = Math.ceil(height / cellStep);
+      hashRadius = Math.max(46, cellStep * 5.6);
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      bgCanvas.width = canvas.width;
+      bgCanvas.height = canvas.height;
+
+      const totalCells = cols * rows;
+      swimmerKind = new Uint8Array(totalCells);
+      swimmerShade = new Float32Array(totalCells);
+      swimmerKey = new Uint32Array(totalCells);
+      swimmerDepth = new Float32Array(totalCells);
+      fishMark = new Uint32Array(totalCells);
+      wake = new Float32Array(totalCells);
+      wakeTmp = new Float32Array(totalCells);
+
+      if (firstInit || fish.length === 0) {
+        seedEcosystem();
+      } else {
+        for (let i = 0; i < fish.length; i += 1) {
+          fish[i].x = clamp(fish[i].x, 0, width);
+          fish[i].y = clamp(fish[i].y, 0, height);
+        }
+      }
+
+      paintBackground();
+      if (reducedMotion.matches) {
+        drawStill();
+      }
+    }
+
+    function rebuildHash() {
+      hashCols = Math.ceil(width / hashRadius) + 4;
+      hashRows = Math.ceil(height / hashRadius) + 4;
+      const needed = hashCols * hashRows;
+      if (hashHead.length !== needed) {
+        hashHead = new Int32Array(needed);
+      }
+      hashHead.fill(-1);
+      if (hashNext.length !== fish.length) {
+        hashNext = new Int32Array(fish.length);
+      }
+      for (let i = 0; i < fish.length; i += 1) {
+        const f = fish[i];
+        const c = clamp(Math.floor(f.x / hashRadius) + 2, 0, hashCols - 1);
+        const r = clamp(Math.floor(f.y / hashRadius) + 2, 0, hashRows - 1);
+        const b = r * hashCols + c;
+        hashNext[i] = hashHead[b];
+        hashHead[b] = i;
+      }
+    }
+
+    function cellIndexOf(x, y) {
+      const c = Math.floor(x / cellStep);
+      const r = Math.floor(y / cellStep);
+      if (c < 0 || r < 0 || c >= cols || r >= rows) {
+        return -1;
+      }
+      return r * cols + c;
+    }
+
+    function addWakeBurst(x, y, radius, amount) {
+      const c0 = Math.floor(x / cellStep);
+      const r0 = Math.floor(y / cellStep);
+      for (let r = r0 - radius; r <= r0 + radius; r += 1) {
+        if (r < 0 || r >= rows) {
+          continue;
+        }
+        for (let c = c0 - radius; c <= c0 + radius; c += 1) {
+          if (c < 0 || c >= cols) {
+            continue;
+          }
+          const d = Math.hypot(c - c0, r - r0);
+          if (d > radius + 0.5) {
+            continue;
+          }
+          const idx = r * cols + c;
+          wake[idx] = Math.min(1.5, wake[idx] + amount * (1 - d / (radius + 1)));
+        }
+      }
+    }
+
+    function triggerRipple(x, y) {
+      addWakeBurst(x, y, 6, 1.15);
+      const radius = 210;
+      for (let i = 0; i < fish.length; i += 1) {
+        const f = fish[i];
+        const dx = f.x - x;
+        const dy = f.y - y;
+        const d = Math.hypot(dx, dy);
+        if (d > radius || d < 0.001) {
+          continue;
+        }
+        const push = (1 - d / radius) * 210;
+        f.vx += (dx / d) * push;
+        f.vy += (dy / d) * push;
+        f.alarm = 1;
+      }
+    }
+
+    function stepSimulation(dt) {
+      simTime += dt;
+      rebuildHash();
+
+      const sepX = cellStep * 2.2;
+      const sepY = cellStep * 1.6;
+      const R = hashRadius;
+      const R2 = R * R;
+      const calmDecay = Math.exp(-dt * 0.75);
+
+      for (let i = 0; i < fish.length; i += 1) {
+        const f = fish[i];
+        const spd = Math.hypot(f.vx, f.vy) || 1;
+        const hx = f.vx / spd;
+        const hy = f.vy / spd;
+        const spread = 1 + f.alarm * 1.4;
+        const sxLim = sepX * spread;
+        const syLim = sepY * spread;
+
+        let sepAx = 0;
+        let sepAy = 0;
+        let avgVx = 0;
+        let avgVy = 0;
+        let cohX = 0;
+        let cohY = 0;
+        let count = 0;
+        let maxNeighbourAlarm = 0;
+
+        const bc = clamp(Math.floor(f.x / R) + 2, 0, hashCols - 1);
+        const br = clamp(Math.floor(f.y / R) + 2, 0, hashRows - 1);
+
+        for (let rr = Math.max(0, br - 1); rr <= Math.min(hashRows - 1, br + 1); rr += 1) {
+          for (let cc = Math.max(0, bc - 1); cc <= Math.min(hashCols - 1, bc + 1); cc += 1) {
+            let j = hashHead[rr * hashCols + cc];
+            while (j !== -1) {
+              if (j !== i) {
+                const o = fish[j];
+                const dx = o.x - f.x;
+                const dy = o.y - f.y;
+                const d2 = dx * dx + dy * dy;
+                if (d2 < R2 && d2 > 0.0001) {
+                  const d = Math.sqrt(d2);
+                  if ((dx * hx + dy * hy) / d > -0.55) {
+                    const qx = dx / sxLim;
+                    const qy = dy / syLim;
+                    const q2 = qx * qx + qy * qy;
+                    if (q2 < 1) {
+                      const q = Math.sqrt(q2) || 0.001;
+                      const push = (1 - q) / q;
+                      sepAx -= qx * push;
+                      sepAy -= qy * push;
+                    }
+                    avgVx += o.vx;
+                    avgVy += o.vy;
+                    cohX += dx;
+                    cohY += dy;
+                    count += 1;
+                    if (o.alarm > maxNeighbourAlarm) {
+                      maxNeighbourAlarm = o.alarm;
+                    }
+                  }
+                }
+              }
+              j = hashNext[j];
+            }
+          }
+        }
+
+        let ax = sepAx * 380;
+        let ay = sepAy * 380;
+        if (count > 0) {
+          const cohWeight = 0.9 * (1 - 0.7 * f.alarm);
+          ax += (avgVx / count - f.vx) * 2.4 + (cohX / count) * cohWeight;
+          ay += (avgVy / count - f.vy) * 2.4 + (cohY / count) * cohWeight;
+        }
+
+        let fear = 0;
+        for (let s = 0; s < swimmers.length; s += 1) {
+          const sw = swimmers[s];
+          const fearR = sw.length * 0.56 + 55;
+          let bestD2 = Infinity;
+          let bx = 0;
+          let by = 0;
+          for (let k = 0; k <= 10; k += 2) {
+            const nx = sw.nodes[k * 2];
+            const ny = sw.nodes[k * 2 + 1];
+            const d2 = (f.x - nx) * (f.x - nx) + (f.y - ny) * (f.y - ny);
+            if (d2 < bestD2) {
+              bestD2 = d2;
+              bx = nx;
+              by = ny;
+            }
+          }
+          const d = Math.sqrt(bestD2);
+          if (d < fearR && d > 0.001) {
+            const w = (1 - d / fearR) * (1 - d / fearR);
+            const awayX = (f.x - bx) / d;
+            const awayY = (f.y - by) / d;
+            const shx = Math.cos(sw.heading);
+            const shy = Math.sin(sw.heading);
+            const side = shx * (f.y - sw.nodes[1]) - shy * (f.x - sw.nodes[0]) >= 0 ? 1 : -1;
+            ax += (awayX * 0.75 - shy * side * 0.85) * 900 * w;
+            ay += (awayY * 0.75 + shx * side * 0.85) * 900 * w;
+            fear = Math.max(fear, Math.sqrt(w));
+          }
+        }
+
+        if (pointer.active) {
+          const pr = 125;
+          const dx = f.x - pointer.x;
+          const dy = f.y - pointer.y;
+          const d = Math.hypot(dx, dy);
+          if (d < pr && d > 0.001) {
+            const w = (1 - d / pr) * (1 - d / pr);
+            ax += (dx / d) * 950 * w;
+            ay += (dy / d) * 950 * w;
+            fear = Math.max(fear, Math.sqrt(w) * 0.85);
+          }
+        }
+
+        let nextAlarm = Math.max(f.alarm * calmDecay, fear);
+        const relayed = maxNeighbourAlarm * 0.82;
+        if (relayed > nextAlarm) {
+          nextAlarm += (relayed - nextAlarm) * Math.min(1, dt * 5);
+        }
+        f.alarm = nextAlarm;
+
+        const margin = 40;
+        if (f.x < margin) {
+          ax += (margin - f.x) * 6;
+        } else if (f.x > width - margin) {
+          ax -= (f.x - (width - margin)) * 6;
+        }
+        if (f.y < margin) {
+          ay += (margin - f.y) * 6;
+        } else if (f.y > height - margin) {
+          ay -= (f.y - (height - margin)) * 6;
+        }
+
+        computeFlow(f.x, f.y, simTime, flowScratch);
+        ax += flowScratch.x * 0.45 + (Math.random() - 0.5) * 28;
+        ay += flowScratch.y * 0.45 + (Math.random() - 0.5) * 28;
+        ay -= f.vy * 1.15 * (1 - 0.65 * f.alarm);
+
+        const preferred = f.cruise * (1 + 1.15 * f.alarm);
+        ax += (preferred - spd) * hx * 1.5;
+        ay += (preferred - spd) * hy * 1.5;
+
+        const prevAngle = Math.atan2(f.vy, f.vx);
+        f.vx += ax * dt;
+        f.vy += ay * dt;
+        const maxSpd = f.cruise * (1.7 + 1.5 * f.alarm);
+        const minSpd = f.cruise * 0.45;
+        const newSpd = Math.hypot(f.vx, f.vy);
+        if (newSpd > maxSpd) {
+          f.vx *= maxSpd / newSpd;
+          f.vy *= maxSpd / newSpd;
+        } else if (newSpd < minSpd && newSpd > 0.001) {
+          f.vx *= minSpd / newSpd;
+          f.vy *= minSpd / newSpd;
+        }
+        const currAngle = Math.atan2(f.vy, f.vx);
+        f.turn += (wrapAngleDiff(prevAngle, currAngle) / dt - f.turn) * Math.min(1, dt * 8);
+        f.x = clamp(f.x + f.vx * dt, -50, width + 50);
+        f.y = clamp(f.y + f.vy * dt, -50, height + 50);
+      }
+
+      const cxW = width * 0.5;
+      const cyW = height * 0.5;
+      const minSide = Math.max(1, Math.min(width, height));
+
+      for (let i = 0; i < swimmers.length; i += 1) {
+        const sw = swimmers[i];
+        const L = sw.length;
+        const nodes = sw.nodes;
+        const hx = nodes[0];
+        const hy = nodes[1];
+
+        let dx = Math.cos(sw.heading);
+        let dy = Math.sin(sw.heading);
+
+        sw.wander = clamp(sw.wander + (Math.random() - 0.5) * dt * 2.6, -1.0, 1.0);
+        dx += Math.cos(sw.heading + sw.wander) * 0.42;
+        dy += Math.sin(sw.heading + sw.wander) * 0.42;
+
+        // Calm elliptical orbit around viewport periphery
+        const rx = (hx - cxW) / (width / minSide);
+        const ry = hy - cyW;
+        const r = Math.hypot(rx, ry) || 1;
+        const desiredR = sw.orbitR * (1 + 0.14 * Math.sin(simTime * 0.06 + sw.id * 1.7));
+        const radialErr = clamp((desiredR - r) / desiredR, -1, 1);
+        dx += ((-ry / r) * sw.orbitDir + (rx / r) * radialErr * 0.95) * 0.65;
+        dy += ((rx / r) * sw.orbitDir + (ry / r) * radialErr * 0.95) * 0.65;
+
+        // Keep clear of other swimmers
+        for (let j = 0; j < swimmers.length; j += 1) {
+          if (j === i) {
+            continue;
+          }
+          const other = swimmers[j];
+          const range = (L + other.length) * 0.44;
+          for (let k = 0; k < SPINE_LEN; k += 3) {
+            const ox = hx - other.nodes[k * 2];
+            const oy = hy - other.nodes[k * 2 + 1];
+            const d = Math.hypot(ox, oy);
+            if (d < range && d > 0.001) {
+              const w = (1 - d / range) * 2.8;
+              dx += (ox / d) * w;
+              dy += (oy / d) * w;
+            }
+          }
+        }
+
+        // Soft elliptical avoidance around the centered Bento dashboard
+        const ex = (hx - cxW) / (width * 0.33);
+        const ey = (hy - cyW) / (height * 0.23);
+        const e2 = ex * ex + ey * ey;
+        if (e2 < 1) {
+          const e = Math.sqrt(e2) || 0.001;
+          const w = (1 - e) * 2.8;
+          dx += (ex / e) * w;
+          dy += (ey / e) * w;
+        }
+
+        // Gently guide back once snout drifts outside the frame
+        const over = Math.max(-hx, hx - width, -hy, hy - height);
+        if (over > -L * 0.06) {
+          const w = clamp((over + L * 0.06) / (L * 0.34), 0, 1) * 3.4;
+          const tx = cxW - hx;
+          const ty = cyW - hy;
+          const d = Math.hypot(tx, ty) || 1;
+          dx += (tx / d) * w;
+          dy += (ty / d) * w;
+        }
+
+        const desiredHeading = Math.atan2(dy, dx);
+        const maxTurn = Math.min(0.85, sw.speed / (L * 0.24)) * dt;
+        const deltaTurn = clamp(wrapAngleDiff(sw.heading, desiredHeading), -maxTurn, maxTurn);
+        sw.heading += deltaTurn;
+        sw.turn += (deltaTurn / dt - sw.turn) * Math.min(1, dt * 3);
+
+        const targetSpeed = 28 + L * 0.042;
+        sw.speed += (targetSpeed - sw.speed) * Math.min(1, dt * 1.2);
+        sw.phase += dt * (2.1 + sw.speed / 26);
+
+        nodes[0] += Math.cos(sw.heading) * sw.speed * dt;
+        nodes[1] += Math.sin(sw.heading) * sw.speed * dt;
+
+        // Articulated follow-the-leader spine with bend clamp
+        const segLen = L / (SPINE_LEN - 1);
+        const maxBend = 0.17;
+        let prevAng = sw.heading + Math.PI;
+        for (let k = 1; k < SPINE_LEN; k += 1) {
+          const px = nodes[(k - 1) * 2];
+          const py = nodes[(k - 1) * 2 + 1];
+          let ang = Math.atan2(nodes[k * 2 + 1] - py, nodes[k * 2] - px);
+          ang = prevAng + clamp(wrapAngleDiff(prevAng, ang), -maxBend, maxBend);
+          nodes[k * 2] = px + Math.cos(ang) * segLen;
+          nodes[k * 2 + 1] = py + Math.sin(ang) * segLen;
+          prevAng = ang;
+        }
+      }
+    }
+
+    function sampleSwimmer(px, py, L) {
+      let bestD2 = Infinity;
+      let bestS = 0;
+      let bestSign = 1;
+      let bestNx = 0;
+      let bestNy = 0;
+
+      for (let k = 0; k < SPINE_LEN - 1; k += 1) {
+        const ax = renderSpine[k * 2];
+        const ay = renderSpine[k * 2 + 1];
+        const sx = renderSpine[(k + 1) * 2] - ax;
+        const sy = renderSpine[(k + 1) * 2 + 1] - ay;
+        const len2 = sx * sx + sy * sy || 1;
+        const u = clamp(((px - ax) * sx + (py - ay) * sy) / len2, 0, 1);
+        const qx = ax + sx * u;
+        const qy = ay + sy * u;
+        const d2 = (px - qx) * (px - qx) + (py - qy) * (py - qy);
+        if (d2 < bestD2) {
+          bestD2 = d2;
+          const segLen = Math.sqrt(len2);
+          bestS = (renderArc[k] + u * segLen) / arcTotal;
+          bestSign = sx * (py - ay) - sy * (px - ax) >= 0 ? 1 : -1;
+          bestNx = (-sy / segLen) * bestSign;
+          bestNy = (sx / segLen) * bestSign;
+        }
+      }
+
+      const a = Math.sqrt(bestD2);
+      const u = bestS * L;
+      const w = bodyHalfWidth(bestS) * L;
+      hitDist = a;
+      hitS = bestS;
+      hitV = a * bestSign;
+
+      if (a <= w) {
+        const across = a / (w || 1);
+        const facing = (bestNx * -0.6 + bestNy * -0.8) * across;
+        let shade = 0.56 - across * across * 0.4 + facing * 0.25;
+        let kind = 1; // body
+        if (bestS > 0.31 && bestS < 0.47 && across < 0.28) {
+          kind = 3; // dorsal highlight ridge
+          shade = 0.96;
+        } else if (bestS > 0.09 && bestS < 0.13 && across > 0.62) {
+          kind = 5; // subtle recessed eye
+          shade = 0.16;
+        } else if (bestS < 0.06) {
+          shade = Math.max(shade, 0.7);
+        }
+        hitKind = kind;
+        hitShade = shade;
+        return true;
+      }
+
+      const tip = bestSign > 0 ? finRightReach : finLeftReach;
+      if (
+        pointInTriangle(u, a, L * 0.16, 0, L * 0.42, 0, L * 0.54, tip) &&
+        !pointInTriangle(u, a, L * 0.42, 0, L * 0.46, tip * 0.52, L * 0.54, tip)
+      ) {
+        hitKind = 4; // pectoral fin
+        hitShade = 0.36 + 0.22 * (1 - clamp(a / (tip || 1), 0, 1));
+        return true;
+      }
+
+      if (
+        pointInTriangle(u, a, L * 0.57, 0, L * 0.65, 0, L * 0.68, L * 0.08) ||
+        pointInTriangle(u, a, L * 0.85, 0, L * 0.94, 0, L, L * 0.088)
+      ) {
+        hitKind = 4; // pelvic & forked caudal fins
+        hitShade = 0.34;
+        return true;
+      }
+
+      return false;
+    }
+
+    function rasterizeSwimmers() {
+      swimmerKind.fill(0);
+
+      for (let idx = 0; idx < swimmers.length; idx += 1) {
+        const sw = swimmers[idx];
+        const L = sw.length;
+        const nodes = sw.nodes;
+        const swimScale = clamp(sw.speed / 55, 0.5, 1.35);
+
+        for (let k = 0; k < SPINE_LEN; k += 1) {
+          const s = k / (SPINE_LEN - 1);
+          const a = Math.max(0, k - 1);
+          const b = Math.min(SPINE_LEN - 1, k + 1);
+          let tx = nodes[a * 2] - nodes[b * 2];
+          let ty = nodes[a * 2 + 1] - nodes[b * 2 + 1];
+          const tl = Math.hypot(tx, ty) || 1;
+          tx /= tl;
+          ty /= tl;
+          const amp = L * 0.045 * (0.1 + 0.9 * Math.pow(s, 1.7)) * swimScale;
+          const wave = amp * Math.sin(sw.phase - s * 5.0);
+          renderSpine[k * 2] = nodes[k * 2] - ty * wave;
+          renderSpine[k * 2 + 1] = nodes[k * 2 + 1] + tx * wave;
+        }
+
+        renderArc[0] = 0;
+        let minX = renderSpine[0];
+        let maxX = renderSpine[0];
+        let minY = renderSpine[1];
+        let maxY = renderSpine[1];
+        for (let k = 1; k < SPINE_LEN; k += 1) {
+          const px = renderSpine[k * 2];
+          const py = renderSpine[k * 2 + 1];
+          renderArc[k] = renderArc[k - 1] + Math.hypot(px - renderSpine[(k - 1) * 2], py - renderSpine[(k - 1) * 2 + 1]);
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        }
+        arcTotal = renderArc[SPINE_LEN - 1] || 1;
+
+        const bank = clamp(sw.turn * 0.42, -0.32, 0.32);
+        const flex = 1 + 0.06 * Math.sin(sw.phase * 0.5);
+        finRightReach = L * 0.255 * flex * (1 - bank);
+        finLeftReach = L * 0.255 * flex * (1 + bank);
+
+        const reach = L * 0.34;
+        const c0 = Math.max(0, Math.floor((minX - reach) / cellStep));
+        const c1 = Math.min(cols - 1, Math.floor((maxX + reach) / cellStep));
+        const r0 = Math.max(0, Math.floor((minY - reach) / cellStep));
+        const r1 = Math.min(rows - 1, Math.floor((maxY + reach) / cellStep));
+        if (c0 > c1 || r0 > r1) {
+          continue;
+        }
+
+        const marginS = cellStep / L;
+        const maxFinReach = Math.max(finLeftReach, finRightReach);
+        const subPad = cellStep * 0.75;
+
+        for (let r = r0; r <= r1; r += 1) {
+          for (let c = c0; c <= c1; c += 1) {
+            const x = c * cellStep;
+            const y = r * cellStep;
+            const centerHit = sampleSwimmer(x + cellStep * 0.5, y + cellStep * 0.5, L);
+            if (!centerHit) {
+              let maxReach =
+                bodyHalfWidth(hitS < 0.32 ? Math.min(0.32, hitS + marginS) : Math.max(0.32, hitS - marginS)) * L;
+              if (hitS >= 0.16 - marginS && hitS <= 0.54 + marginS) {
+                const sideFin = hitDist > cellStep ? (hitV > 0 ? finRightReach : finLeftReach) : maxFinReach;
+                if (sideFin > maxReach) {
+                  maxReach = sideFin;
+                }
+              } else if (hitS >= 0.57 - marginS && hitS <= 0.68 + marginS) {
+                if (L * 0.08 > maxReach) {
+                  maxReach = L * 0.08;
+                }
+              } else if (hitS >= 0.85 - marginS) {
+                if (L * 0.088 > maxReach) {
+                  maxReach = L * 0.088;
+                }
+              }
+              if (hitDist > maxReach + subPad) {
+                continue;
+              }
+            }
+            const kind = hitKind;
+            const shade = hitShade;
+            const sVal = hitS;
+            const vVal = hitV;
+
+            let hits = centerHit ? 1 : 0;
+            for (let p = 0; p < SUB_POINTS.length; p += 1) {
+              if (sampleSwimmer(x + SUB_POINTS[p][0] * cellStep, y + SUB_POINTS[p][1] * cellStep, L)) {
+                hits += 1;
+              }
+            }
+            if (hits === 0) {
+              continue;
+            }
+
+            const coverage = hits / 5;
+            const cellIdx = r * cols + c;
+            const key = (cellHash(Math.round(sVal * 64), Math.round(vVal / cellStep), sw.id) * 4294967295) >>> 0;
+            swimmerKey[cellIdx] = key;
+            swimmerDepth[cellIdx] = sw.depth;
+
+            if (centerHit && coverage >= 0.6) {
+              swimmerKind[cellIdx] = kind;
+              const subtleShift = (cellHash(c, r, Math.floor(simTime * 4)) - 0.5) * 0.05;
+              swimmerShade[cellIdx] = clamp(shade + subtleShift, 0, 1);
+            } else {
+              swimmerKind[cellIdx] = 2; // anti-aliased edge square
+              swimmerShade[cellIdx] = coverage;
+            }
+          }
+        }
+      }
+    }
+
+    function updateWake(dt) {
+      for (let i = 0; i < fish.length; i += 1) {
+        const f = fish[i];
+        const idx = cellIndexOf(f.x, f.y);
+        if (idx >= 0) {
+          wake[idx] = Math.min(1.5, wake[idx] + 0.014 + f.alarm * 0.032);
+        }
+      }
+
+      for (let s = 0; s < swimmers.length; s += 1) {
+        const sw = swimmers[s];
+        for (let k = SPINE_LEN - 5; k < SPINE_LEN; k += 1) {
+          const idx = cellIndexOf(sw.nodes[k * 2], sw.nodes[k * 2 + 1]);
+          if (idx >= 0) {
+            wake[idx] = Math.min(1.5, wake[idx] + 0.055 + sw.speed * 0.0011);
+          }
+        }
+      }
+
+      if (pointer.active) {
+        addWakeBurst(pointer.x, pointer.y, 1, 0.09);
+      }
+
+      const decay = Math.exp(-dt * 1.55);
+      for (let r = 0; r < rows; r += 1) {
+        const rowOff = r * cols;
+        for (let c = 0; c < cols; c += 1) {
+          const i = rowOff + c;
+          const center = wake[i];
+          const left = c > 0 ? wake[i - 1] : center;
+          const right = c < cols - 1 ? wake[i + 1] : center;
+          const up = r > 0 ? wake[i - cols] : center;
+          const down = r < rows - 1 ? wake[i + cols] : center;
+          if (center === 0 && left === 0 && right === 0 && up === 0 && down === 0) {
+            wakeTmp[i] = 0;
+            continue;
+          }
+          const sum = center * 4 + left + right + up + down;
+          wakeTmp[i] = sum > 0.004 ? sum * 0.125 * decay : 0;
+        }
+      }
+      const swap = wake;
+      wake = wakeTmp;
+      wakeTmp = swap;
+    }
+
+    function fillSquareBucket(bucket, color) {
+      if (bucket.length === 0) {
+        return;
+      }
+      const pad = Math.floor(cellGap * 0.5);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let k = 0; k < bucket.length; k += 1) {
+        const idx = bucket[k];
+        const x = (idx % cols) * cellStep + pad;
+        const y = ((idx / cols) | 0) * cellStep + pad;
+        if (useRoundRect) {
+          ctx.roundRect(x, y, squareSize, squareSize, cornerRadius);
+        } else {
+          ctx.rect(x, y, squareSize, squareSize);
+        }
+      }
+      ctx.fill();
+    }
+
+    function renderFrame(dt) {
+      if (cols === 0 || rows === 0) {
+        return;
+      }
+
+      rasterizeSwimmers();
+      updateWake(dt);
+
+      const palette = PALETTES[theme];
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(bgCanvas, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      for (let b = 0; b < WAKE_TIERS; b += 1) {
+        wakeBuckets[b].length = 0;
+      }
+      for (let b = 0; b < FISH_TIERS; b += 1) {
+        fishBuckets[b].length = 0;
+      }
+      for (let b = 0; b < SWIMMER_TIERS; b += 1) {
+        swimmerBuckets[b].length = 0;
+      }
+
+      // Bucket schooling fish by brightness tier
+      frameStamp += 1;
+      for (let i = 0; i < fish.length; i += 1) {
+        const f = fish[i];
+        const idx = cellIndexOf(f.x, f.y);
+        if (idx < 0 || fishMark[idx] === frameStamp || swimmerKind[idx] !== 0) {
+          continue;
+        }
+        fishMark[idx] = frameStamp;
+        const glint = clamp(Math.abs(f.turn) / 3.4, 0, 1);
+        const brightness = 0.25 + (0.45 * (f.depth - 0.45)) / 0.55 + 0.3 * Math.max(glint, f.alarm);
+        const tier = clamp(Math.floor(brightness * FISH_TIERS), 0, FISH_TIERS - 1);
+        fishBuckets[tier].push(idx);
+      }
+
+      // Bucket swimmer & wake squares in one pass
+      const total = cols * rows;
+      for (let i = 0; i < total; i += 1) {
+        const kind = swimmerKind[i];
+        if (kind !== 0) {
+          const shade = swimmerShade[i];
+          const key = swimmerKey[i];
+          let tone = 0.24 + shade * 0.62;
+          if (kind === 2) {
+            tone = 0.04 + shade * 0.24;
+          } else if (kind === 4) {
+            tone = 0.18 + shade * 0.42;
+          } else if (kind === 3) {
+            tone = 0.95;
+          } else if (kind === 5) {
+            tone = 0.05;
+          }
+          const depthFactor = 0.72 + 0.28 * swimmerDepth[i];
+          const mosaic = ((key >>> 5) % 5) === 0 ? (((key >>> 8) & 1) ? 0.07 : -0.07) : 0;
+          const finalTone = clamp(tone * depthFactor + mosaic, 0, 0.999);
+          const tier = clamp(Math.floor(finalTone * SWIMMER_TIERS), 0, SWIMMER_TIERS - 1);
+          swimmerBuckets[tier].push(i);
+        } else if (fishMark[i] !== frameStamp && wake[i] > 0.24) {
+          const w = wake[i];
+          const tier = w >= 0.72 ? 2 : w >= 0.44 ? 1 : 0;
+          wakeBuckets[tier].push(i);
+        }
+      }
+
+      // Layer 1: water wake squares
+      for (let b = 0; b < WAKE_TIERS; b += 1) {
+        fillSquareBucket(wakeBuckets[b], palette.wake[b]);
+      }
+
+      // Layer 2: schooling fish squares
+      for (let b = 0; b < FISH_TIERS; b += 1) {
+        fillSquareBucket(fishBuckets[b], palette.fish[b]);
+      }
+
+      // Layer 3: multi-shade swimmer squares
+      for (let b = 0; b < SWIMMER_TIERS; b += 1) {
+        fillSquareBucket(swimmerBuckets[b], palette.swimmer[b]);
+      }
+    }
+
+    function drawStill() {
+      if (cols === 0 || rows === 0) {
+        return;
+      }
+      if (simTime < 3.0) {
+        for (let i = 0; i < 200; i += 1) {
+          stepSimulation(STEP_SEC);
+        }
+      }
+      renderFrame(STEP_SEC);
+    }
+
+    function shouldAnimate() {
+      return !disposed && !reducedMotion.matches && document.visibilityState === 'visible';
+    }
+
+    function tick(now) {
+      if (!shouldAnimate()) {
+        rafId = 0;
+        return;
+      }
+      const elapsedMs = now - lastFrameMs;
+      if (elapsedMs < MIN_FRAME_MS) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.min(0.1, Math.max(0, elapsedMs / 1000));
+      lastFrameMs = now;
+      accumulator += dt * TIME_SCALE;
+
+      let steps = 0;
+      while (accumulator >= STEP_SEC && steps < MAX_STEPS) {
+        stepSimulation(STEP_SEC);
+        accumulator -= STEP_SEC;
+        steps += 1;
+      }
+      if (steps === MAX_STEPS) {
+        accumulator = 0;
+      }
+
+      renderFrame(dt);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startLoop() {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (!shouldAnimate()) {
+        return;
+      }
+      lastFrameMs = performance.now() - MIN_FRAME_MS;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function onVisibilityChange() {
+      if (document.visibilityState === 'visible') {
+        startLoop();
+      } else {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    function onMotionChange() {
+      if (reducedMotion.matches) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+        drawStill();
+      } else {
+        startLoop();
+      }
+    }
+
+    function onPointerMove(event) {
+      if (event.pointerType === 'touch') {
+        pointer.active = false;
+        return;
+      }
+      const x = event.clientX - canvasLeft;
+      const y = event.clientY - canvasTop;
+      pointer.x = x;
+      pointer.y = y;
+      pointer.active = x >= 0 && y >= 0 && x <= width && y <= height;
+    }
+
+    function onPointerDown(event) {
+      if (reducedMotion.matches) {
+        return;
+      }
+      if (event.target && event.target.closest && event.target.closest('#dashboard, #btn-theme, #undo-toast')) {
+        return;
+      }
+      const x = event.clientX - canvasLeft;
+      const y = event.clientY - canvasTop;
+      if (x >= 0 && y >= 0 && x <= width && y <= height) {
+        triggerRipple(x, y);
+      }
+    }
+
+    function onPointerLeave() {
+      pointer.active = false;
+    }
+
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    if (reducedMotion.addEventListener) {
+      reducedMotion.addEventListener('change', onMotionChange);
+    }
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('blur', onPointerLeave);
+
+    resize();
+    if (reducedMotion.matches) {
+      drawStill();
+    } else {
+      startLoop();
+    }
+
+    return {
+      setTheme(nextTheme) {
+        const normalized = nextTheme === 'dark' ? 'dark' : 'light';
+        if (normalized === theme) {
+          return;
+        }
+        theme = normalized;
+        paintBackground();
+        renderFrame(0);
+      },
+      destroy() {
+        disposed = true;
+        cancelAnimationFrame(rafId);
+        resizeObserver.disconnect();
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        if (reducedMotion.removeEventListener) {
+          reducedMotion.removeEventListener('change', onMotionChange);
+        }
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerdown', onPointerDown);
+        document.documentElement.removeEventListener('pointerleave', onPointerLeave);
+        window.removeEventListener('blur', onPointerLeave);
+      }
+    };
+  }
+
+  window.CharacterOcean = { create };
+})();

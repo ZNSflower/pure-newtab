@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>New Tab</title>
+  <link rel="icon" type="image/png" href="icons/icon16.png">
+  <link rel="stylesheet" href="newtab.css">
+  <script src="ocean.js" defer></script>
+  <script src="newtab.js" defer></script>
+</head>
+<body>
+  <canvas id="ocean" class="ocean-canvas" aria-hidden="true"></canvas>
+  <div class="soft-light" aria-hidden="true"></div>
+
+  <main class="shell">
+    <div id="dashboard" class="dashboard">
+      <section id="card-clock" class="card card-clock" data-i18n-aria-label="ariaClockSection" aria-label="Current time">
+        <button id="clock-toggle" class="clock-btn" type="button" data-i18n-title="clockToggleTitle" title="Click to toggle seconds">
+          <div id="clock-time" class="clock-time" aria-live="off">
+            <span id="clock-hours">00</span><span class="clock-colon">:</span><span id="clock-minutes">00</span><span id="clock-seconds-wrap" class="clock-seconds-wrap" hidden><span class="clock-colon">:</span><span id="clock-seconds">00</span></span>
+          </div>
+          <div id="clock-date" class="clock-date"></div>
+        </button>
+      </section>
+
+      <section id="card-library" class="card card-library" data-i18n-aria-label="ariaLibrarySection" aria-label="Top sites, bookmarks, and history">
+        <header class="card-head library-head">
+          <div class="segmented" role="tablist" data-i18n-aria-label="ariaTabSwitch" aria-label="Switch list">
+            <button id="btn-lib-topsites" class="seg-btn" type="button" role="tab" aria-selected="true" aria-controls="library-body" data-i18n="tabTopSites">Top Sites</button>
+            <button id="btn-lib-bookmarks" class="seg-btn" type="button" role="tab" aria-selected="false" aria-controls="library-body" data-i18n="tabBookmarks">Bookmarks</button>
+            <button id="btn-lib-history" class="seg-btn" type="button" role="tab" aria-selected="false" aria-controls="library-body" data-i18n="tabHistory">History</button>
+          </div>
+          <button id="btn-bm-back" class="bm-back-btn" type="button" data-i18n-aria-label="bmBackTitle" data-i18n-title="bmBackTitle" aria-label="Back to parent folder" title="Back to parent folder" hidden>
+            <span class="bm-back-chevron" aria-hidden="true">‹</span>
+            <span id="bm-folder-name" class="bm-folder-name"></span>
+          </button>
+          <div id="history-nav" class="history-nav" hidden>
+            <button id="prev-history-day" class="nav-btn" type="button" data-i18n-aria-label="prevHistoryDayTitle" data-i18n-title="prevHistoryDayTitle" aria-label="Previous day" title="Previous day">‹</button>
+            <button id="history-date-title" class="history-date-title" type="button" data-i18n-title="historyDateResetTitle" title="Click to return to today"></button>
+            <button id="next-history-day" class="nav-btn" type="button" data-i18n-aria-label="nextHistoryDayTitle" data-i18n-title="nextHistoryDayTitle" aria-label="Next day" title="Next day">›</button>
+          </div>
+        </header>
+        <div id="library-body" class="library-body" data-tab="topsites" role="tabpanel"></div>
+      </section>
+
+      <section id="card-heatmap" class="card card-heatmap" data-i18n-aria-label="ariaHeatmapSection" aria-label="Monthly browsing activity heatmap">
+        <header class="card-head heatmap-head">
+          <div class="heatmap-head-top">
+            <button id="month-title" class="month-title" type="button" data-i18n-title="monthResetTitle" title="Click to return to current month"></button>
+            <div class="month-arrows">
+              <button id="prev-month" class="nav-btn" type="button" data-i18n-aria-label="prevMonthTitle" data-i18n-title="prevMonthTitle" aria-label="Previous month" title="Previous month">‹</button>
+              <button id="next-month" class="nav-btn" type="button" data-i18n-aria-label="nextMonthTitle" data-i18n-title="nextMonthTitle" aria-label="Next month" title="Next month">›</button>
+            </div>
+          </div>
+          <p id="summary" class="summary"></p>
+        </header>
+
+        <div class="heatmap-stage">
+          <div class="month-weekdays" aria-hidden="true">
+            <span data-i18n="weekdaySun">Sun</span>
+            <span data-i18n="weekdayMon">Mon</span>
+            <span data-i18n="weekdayTue">Tue</span>
+            <span data-i18n="weekdayWed">Wed</span>
+            <span data-i18n="weekdayThu">Thu</span>
+            <span data-i18n="weekdayFri">Fri</span>
+            <span data-i18n="weekdaySat">Sat</span>
+          </div>
+          <div id="month-grid" class="month-grid"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <button id="btn-theme" class="theme-btn" type="button" data-i18n-aria-label="themeToggleTitle" data-i18n-title="themeToggleTitle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"></circle>
+      <line x1="12" y1="2" x2="12" y2="5"></line>
+      <line x1="12" y1="19" x2="12" y2="22"></line>
+      <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+      <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+      <line x1="2" y1="12" x2="5" y2="12"></line>
+      <line x1="19" y1="12" x2="22" y2="12"></line>
+      <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+      <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <div id="undo-toast" class="undo-toast" role="status" aria-live="polite" hidden>
+    <span id="undo-toast-text" class="undo-toast-text"></span>
+    <button id="btn-undo-remove" class="undo-toast-btn" type="button" data-i18n="undoBtn">Undo</button>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+</body>
+</html>

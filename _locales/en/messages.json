@@ -1,0 +1,119 @@
+{
+  "dateFormatStyle": { "message": "intl" },
+  "extName": { "message": "Pure Blank New Tab" },
+  "extDescription": { "message": "Ultra-lightweight, 100% offline minimal new tab with a pixel-ocean background, clock, top sites, bookmarks/history, and activity heatmap." },
+  "pageTitle": { "message": "New Tab" },
+  "ariaClockSection": { "message": "Current time" },
+  "clockToggleTitle": { "message": "Click to toggle seconds" },
+  "ariaLibrarySection": { "message": "Top sites, bookmarks, and history" },
+  "ariaTabSwitch": { "message": "Switch list" },
+  "tabTopSites": { "message": "Top Sites" },
+  "tabBookmarks": { "message": "Bookmarks" },
+  "tabHistory": { "message": "History" },
+  "bmBackTitle": { "message": "Back to parent folder" },
+  "prevHistoryDayTitle": { "message": "Previous day" },
+  "historyDateResetTitle": { "message": "Click to return to today" },
+  "nextHistoryDayTitle": { "message": "Next day" },
+  "ariaHeatmapSection": { "message": "Monthly browsing activity heatmap" },
+  "monthResetTitle": { "message": "Click to return to current month" },
+  "prevMonthTitle": { "message": "Previous month" },
+  "nextMonthTitle": { "message": "Next month" },
+  "weekdaySun": { "message": "Sun" },
+  "weekdayMon": { "message": "Mon" },
+  "weekdayTue": { "message": "Tue" },
+  "weekdayWed": { "message": "Wed" },
+  "weekdayThu": { "message": "Thu" },
+  "weekdayFri": { "message": "Fri" },
+  "weekdaySat": { "message": "Sat" },
+  "clockWeekdaySun": { "message": "Sun" },
+  "clockWeekdayMon": { "message": "Mon" },
+  "clockWeekdayTue": { "message": "Tue" },
+  "clockWeekdayWed": { "message": "Wed" },
+  "clockWeekdayThu": { "message": "Thu" },
+  "clockWeekdayFri": { "message": "Fri" },
+  "clockWeekdaySat": { "message": "Sat" },
+  "themeToggleTitle": { "message": "Toggle light/dark theme" },
+  "themeSwitchToLight": { "message": "Switch to light theme" },
+  "themeSwitchToDark": { "message": "Switch to dark theme" },
+  "undoBtn": { "message": "Undo" },
+  "toastRemoved": {
+    "message": "Removed $SITE$",
+    "placeholders": {
+      "site": { "content": "$1" }
+    }
+  },
+  "removeBtnTitle": { "message": "Remove" },
+  "removeBtnAria": {
+    "message": "Remove $SITE$",
+    "placeholders": {
+      "site": { "content": "$1" }
+    }
+  },
+  "defaultFolderName": { "message": "Folder" },
+  "dateToday": { "message": "Today" },
+  "dateYesterday": { "message": "Yesterday" },
+  "durationMinutes": {
+    "message": "$VALUE$m",
+    "placeholders": {
+      "value": { "content": "$1" }
+    }
+  },
+  "durationHours": {
+    "message": "$VALUE$h",
+    "placeholders": {
+      "value": { "content": "$1" }
+    }
+  },
+  "emptyTopSites": { "message": "No top sites yet" },
+  "emptyFolder": { "message": "This folder is empty" },
+  "emptyBookmarks": { "message": "No bookmarks to display" },
+  "loadingDayHistory": { "message": "Loading history…" },
+  "historyRetentionLimit": { "message": "Browser only keeps ~90 days of history details" },
+  "emptyDayHistory": { "message": "No browsing history for this day" },
+  "summarySyncing": { "message": "Indexing local browsing history…" },
+  "summaryEmptyMonth": { "message": "No browsing history this month" },
+  "unitDayOne": { "message": "1 day" },
+  "unitDays": {
+    "message": "$COUNT$ days",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "unitVisitOne": { "message": "1 visit" },
+  "unitVisits": {
+    "message": "$COUNT$ visits",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "summaryActive": {
+    "message": "$DAYS$ · $VISITS$",
+    "placeholders": {
+      "days": { "content": "$1" },
+      "visits": { "content": "$2" }
+    }
+  },
+  "summaryActiveWithDuration": {
+    "message": "$DAYS$ · $VISITS$ · ~$DURATION$",
+    "placeholders": {
+      "days": { "content": "$1" },
+      "visits": { "content": "$2" },
+      "duration": { "content": "$3" }
+    }
+  },
+  "tooltipNoActivity": { "message": "No browsing history" },
+  "tooltipVisitOne": { "message": "1 visit" },
+  "tooltipVisits": {
+    "message": "$COUNT$ visits",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "tooltipDetailWithDuration": {
+    "message": "Active ~$DURATION$ · $VISITS$",
+    "placeholders": {
+      "duration": { "content": "$1" },
+      "visits": { "content": "$2" }
+    }
+  }
+}

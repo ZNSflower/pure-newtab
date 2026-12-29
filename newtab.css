@@ -1,0 +1,993 @@
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --glow: rgba(211, 215, 189, 0.24);
+  --card-bg: rgba(246, 247, 243, 0.72);
+  --card-blur: 16px;
+  --card-shadow: 0 12px 36px rgba(55, 62, 43, 0.065), 0 2px 6px rgba(55, 62, 43, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  --border: rgba(105, 111, 91, 0.16);
+  --text: #2c302c;
+  --muted: #767b72;
+  --item-bg: rgba(92, 101, 77, 0.045);
+  --surface-hover: rgba(92, 101, 77, 0.09);
+  --switch-bg: rgba(239, 240, 235, 0.8);
+  --switch-active-bg: rgba(255, 255, 255, 0.94);
+  --switch-shadow: 0 1px 2px rgba(45, 52, 36, 0.08);
+  --tooltip-bg: rgba(36, 41, 47, 0.95);
+  --tooltip-fg: #ffffff;
+  --tooltip-muted: #c9d1d9;
+  --today-ring: #2c302c;
+  --level-0: rgba(214, 219, 211, 0.56);
+  --level-1: #9be9a8;
+  --level-2: #40c463;
+  --level-3: #30a14e;
+  --level-4: #216e39;
+  --cell-border: rgba(27, 31, 35, 0.06);
+  --cell-fg-0: #5b6158;
+  --cell-fg-1: #1f2328;
+  --cell-fg-2: #1f2328;
+  --cell-fg-3: #ffffff;
+  --cell-fg-4: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #202020;
+    --glow: transparent;
+    --card-bg: rgba(43, 43, 43, 0.72);
+    --card-blur: 16px;
+    --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --border: rgba(255, 255, 255, 0.11);
+    --text: #e6e6e6;
+    --muted: #9b9b9b;
+    --item-bg: rgba(255, 255, 255, 0.035);
+    --surface-hover: rgba(255, 255, 255, 0.085);
+    --switch-bg: rgba(32, 32, 32, 0.78);
+    --switch-active-bg: rgba(62, 62, 62, 0.92);
+    --switch-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+    --tooltip-bg: rgba(45, 45, 45, 0.96);
+    --tooltip-fg: #f0f0f0;
+    --tooltip-muted: #b3b3b3;
+    --today-ring: #e6e6e6;
+    --level-0: rgba(54, 54, 54, 0.82);
+    --level-1: #0e4429;
+    --level-2: #006d32;
+    --level-3: #26a641;
+    --level-4: #39d353;
+    --cell-border: rgba(255, 255, 255, 0.06);
+    --cell-fg-0: #8e8e8e;
+    --cell-fg-1: #d4d4d4;
+    --cell-fg-2: #f0f0f0;
+    --cell-fg-3: #141414;
+    --cell-fg-4: #141414;
+  }
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #202020;
+  --glow: transparent;
+  --card-bg: rgba(43, 43, 43, 0.72);
+  --card-blur: 16px;
+  --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.11);
+  --text: #e6e6e6;
+  --muted: #9b9b9b;
+  --item-bg: rgba(255, 255, 255, 0.035);
+  --surface-hover: rgba(255, 255, 255, 0.085);
+  --switch-bg: rgba(32, 32, 32, 0.78);
+  --switch-active-bg: rgba(62, 62, 62, 0.92);
+  --switch-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+  --tooltip-bg: rgba(45, 45, 45, 0.96);
+  --tooltip-fg: #f0f0f0;
+  --tooltip-muted: #b3b3b3;
+  --today-ring: #e6e6e6;
+  --level-0: rgba(54, 54, 54, 0.82);
+  --level-1: #0e4429;
+  --level-2: #006d32;
+  --level-3: #26a641;
+  --level-4: #39d353;
+  --cell-border: rgba(255, 255, 255, 0.06);
+  --cell-fg-0: #8e8e8e;
+  --cell-fg-1: #d4d4d4;
+  --cell-fg-2: #f0f0f0;
+  --cell-fg-3: #141414;
+  --cell-fg-4: #141414;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+.ocean-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.soft-light {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 38% 44% at 50% 50%, var(--glow), transparent 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .soft-light {
+    display: none;
+  }
+}
+
+html[data-theme="dark"] .soft-light {
+  display: none;
+}
+
+.shell {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px;
+}
+
+/* ── Master Bento Grid: 300px + 12px gap + 492px = 804px exact ───────── */
+
+.dashboard {
+  width: min(804px, 100%);
+  display: grid;
+  grid-template-columns: 300px 492px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 20px 18px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(var(--card-blur));
+  -webkit-backdrop-filter: blur(var(--card-blur));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  transition: background 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.card-clock {
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 132px;
+  justify-content: center;
+  align-items: center;
+  padding: 18px 20px;
+}
+
+.card-heatmap {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.card-library {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+@media (min-width: 841px) {
+  .card-library {
+    height: 0;
+    min-height: 100%;
+  }
+
+  .library-body[data-tab="topsites"] {
+    overflow-y: hidden;
+  }
+
+  .topsites-grid {
+    height: 100%;
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    align-content: stretch;
+  }
+
+  .topsites-grid .site-tile {
+    height: 100%;
+  }
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+/* ── Segmented Toggle (shared by Heatmap & Library) ──────────────────── */
+
+.segmented {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 2px;
+  background-color: var(--switch-bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.seg-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 3px 9px;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.seg-btn:hover {
+  color: var(--text);
+}
+
+.seg-btn[aria-selected="true"] {
+  background-color: var(--switch-active-bg);
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: var(--switch-shadow);
+}
+
+.nav-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 5px;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nav-btn:hover:not(:disabled) {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.clock-btn:focus-visible,
+.nav-btn:focus-visible,
+.bm-back-btn:focus-visible,
+.history-date-title:focus-visible,
+.month-title:focus-visible,
+.seg-btn:focus-visible,
+.theme-btn:focus-visible,
+.site-tile-link:focus-visible,
+.site-remove-btn:focus-visible,
+.lib-item:focus-visible,
+.history-item:focus-visible,
+.undo-toast-btn:focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 1px;
+}
+
+/* ── Card 1: Clock (optically centered) ──────────────────────────────── */
+
+.clock-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  width: 100%;
+  height: 100%;
+  padding: 6px 4px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform: translateY(-2px);
+  transition: background-color 160ms ease;
+}
+
+.clock-btn:hover {
+  background-color: var(--item-bg);
+}
+
+.clock-time {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.clock-time.has-seconds {
+  font-size: 38px;
+}
+
+.clock-colon {
+  position: relative;
+  top: -0.07em;
+  margin: 0 0.03em;
+  opacity: 0.6;
+}
+
+.clock-seconds-wrap {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.clock-date {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── Top Sites Grid (inside Library Card) ────────────────────────────── */
+
+.topsites-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+
+.site-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 42px;
+  border-radius: 8px;
+  background-color: var(--item-bg);
+  border: 1px solid transparent;
+  min-width: 0;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.site-tile:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--border);
+}
+
+.site-tile-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  height: 100%;
+  padding: 0 10px;
+  text-decoration: none;
+  color: var(--text);
+  min-width: 0;
+  border-radius: 7px;
+}
+
+.site-tile:hover .site-tile-link,
+.site-tile:focus-within .site-tile-link {
+  padding-right: 30px;
+}
+
+.site-remove-btn {
+  appearance: none;
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.site-tile:hover .site-remove-btn,
+.site-tile:focus-within .site-remove-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.site-remove-btn:hover {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.site-icon-box {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.site-favicon {
+  width: 16px;
+  height: 16px;
+  display: block;
+  border-radius: 3px;
+}
+
+.site-monogram {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background-color: var(--surface-hover);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.site-label {
+  font-size: 12px;
+  line-height: 1.25;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Card 3: Monthly Activity Heatmap ────────────────────────────────── */
+
+.heatmap-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.heatmap-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+}
+
+.month-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: -4px;
+}
+
+.summary {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.month-title {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 2px 4px;
+  margin-left: -4px;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.month-title:hover {
+  background-color: var(--surface-hover);
+}
+
+.heatmap-stage {
+  min-height: 245px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.month-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  user-select: none;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.month-pad {
+  aspect-ratio: 1;
+}
+
+.month-cell {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--cell-border);
+  user-select: none;
+  cursor: pointer;
+}
+
+.month-cell:not(.is-future):not(.is-selected):hover {
+  outline: 1px solid var(--muted);
+  outline-offset: 0;
+}
+
+.month-cell.is-today {
+  box-shadow: inset 0 0 0 1.5px var(--today-ring);
+  font-weight: 600;
+}
+
+.month-cell.is-selected {
+  outline: 1.5px solid var(--today-ring);
+  outline-offset: 1px;
+}
+
+.month-cell.is-future {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.month-cell[data-level="0"] {
+  background-color: var(--level-0);
+  color: var(--cell-fg-0);
+}
+
+.month-cell[data-level="1"] {
+  background-color: var(--level-1);
+  color: var(--cell-fg-1);
+}
+
+.month-cell[data-level="2"] {
+  background-color: var(--level-2);
+  color: var(--cell-fg-2);
+}
+
+.month-cell[data-level="3"] {
+  background-color: var(--level-3);
+  color: var(--cell-fg-3);
+}
+
+.month-cell[data-level="4"] {
+  background-color: var(--level-4);
+  color: var(--cell-fg-4);
+}
+
+/* ── Card 4: Top Sites / Bookmarks / History ─────────────────────────── */
+
+.bm-back-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 2px 6px;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 180px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.bm-back-btn:hover {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.bm-back-chevron {
+  font-size: 15px;
+  line-height: 1;
+  position: relative;
+  top: -0.5px;
+  flex-shrink: 0;
+}
+
+.bm-folder-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: -4px;
+  flex-shrink: 0;
+}
+
+.history-date-title {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 2px 5px;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.history-date-title:hover {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.library-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.bookmarks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.lib-item,
+.history-item {
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background-color: var(--item-bg);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.lib-item:hover,
+.history-item:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--border);
+}
+
+.folder-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.folder-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.history-time {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 18px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ── Bottom-right Theme Toggle ───────────────────────────────────────── */
+
+.theme-btn {
+  appearance: none;
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--muted);
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+.theme-btn:hover {
+  color: var(--text);
+}
+
+.theme-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-btn .icon-sun {
+  display: none;
+}
+
+.theme-btn .icon-moon {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-btn .icon-sun {
+    display: block;
+  }
+
+  :root:not([data-theme="light"]) .theme-btn .icon-moon {
+    display: none;
+  }
+}
+
+html[data-theme="dark"] .theme-btn .icon-sun {
+  display: block;
+}
+
+html[data-theme="dark"] .theme-btn .icon-moon {
+  display: none;
+}
+
+/* ── Fleeting Undo Toast ─────────────────────────────────────────────── */
+
+.undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 112px));
+  padding: 7px 10px 7px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.undo-toast-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.undo-toast-btn {
+  appearance: none;
+  border: 0;
+  background: var(--surface-hover);
+  color: var(--text);
+  padding: 3px 9px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.undo-toast-btn:hover {
+  background: var(--switch-active-bg);
+}
+
+/* ── Tooltip ─────────────────────────────────────────────────────────── */
+
+.tooltip {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  background-color: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+.tooltip-date {
+  font-weight: 600;
+}
+
+.tooltip-detail {
+  color: var(--tooltip-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+
+@media (max-width: 840px) {
+  .shell {
+    padding: 18px 16px 68px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .card-clock,
+  .card-heatmap,
+  .card-library {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  .card-library .library-body {
+    max-height: 240px;
+  }
+
+  .heatmap-stage {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 14px 14px 16px;
+  }
+
+  .theme-btn {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .undo-toast {
+    bottom: 16px;
+    max-width: calc(100vw - 88px);
+  }
+
+  .soft-light {
+    background: radial-gradient(ellipse 72% 38% at 50% 50%, var(--glow), transparent 100%);
+  }
+}
+
+@media (max-width: 520px) {
+  .topsites-grid,
+  .bookmarks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

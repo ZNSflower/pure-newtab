@@ -1,0 +1,119 @@
+{
+  "dateFormatStyle": { "message": "zh" },
+  "extName": { "message": "纯净空标签页" },
+  "extDescription": { "message": "绝对轻量、完全离线的极简新标签页，内置方块海洋背景、时间、常访网站、收藏栏/浏览记录与浏览频率热力图。" },
+  "pageTitle": { "message": "新标签页" },
+  "ariaClockSection": { "message": "当前时间" },
+  "clockToggleTitle": { "message": "点击切换显示秒数" },
+  "ariaLibrarySection": { "message": "常访、收藏与历史" },
+  "ariaTabSwitch": { "message": "列表切换" },
+  "tabTopSites": { "message": "常访" },
+  "tabBookmarks": { "message": "收藏" },
+  "tabHistory": { "message": "历史" },
+  "bmBackTitle": { "message": "返回上级文件夹" },
+  "prevHistoryDayTitle": { "message": "前一天" },
+  "historyDateResetTitle": { "message": "点击回到今天" },
+  "nextHistoryDayTitle": { "message": "后一天" },
+  "ariaHeatmapSection": { "message": "月度浏览频率热力图" },
+  "monthResetTitle": { "message": "点击回到本月" },
+  "prevMonthTitle": { "message": "上个月" },
+  "nextMonthTitle": { "message": "下个月" },
+  "weekdaySun": { "message": "日" },
+  "weekdayMon": { "message": "一" },
+  "weekdayTue": { "message": "二" },
+  "weekdayWed": { "message": "三" },
+  "weekdayThu": { "message": "四" },
+  "weekdayFri": { "message": "五" },
+  "weekdaySat": { "message": "六" },
+  "clockWeekdaySun": { "message": "周日" },
+  "clockWeekdayMon": { "message": "周一" },
+  "clockWeekdayTue": { "message": "周二" },
+  "clockWeekdayWed": { "message": "周三" },
+  "clockWeekdayThu": { "message": "周四" },
+  "clockWeekdayFri": { "message": "周五" },
+  "clockWeekdaySat": { "message": "周六" },
+  "themeToggleTitle": { "message": "切换深浅主题" },
+  "themeSwitchToLight": { "message": "切换到浅色主题" },
+  "themeSwitchToDark": { "message": "切换到深色主题" },
+  "undoBtn": { "message": "撤销" },
+  "toastRemoved": {
+    "message": "已移除 $SITE$",
+    "placeholders": {
+      "site": { "content": "$1" }
+    }
+  },
+  "removeBtnTitle": { "message": "移除" },
+  "removeBtnAria": {
+    "message": "移除 $SITE$",
+    "placeholders": {
+      "site": { "content": "$1" }
+    }
+  },
+  "defaultFolderName": { "message": "文件夹" },
+  "dateToday": { "message": "今天" },
+  "dateYesterday": { "message": "昨天" },
+  "durationMinutes": {
+    "message": "$VALUE$ 分钟",
+    "placeholders": {
+      "value": { "content": "$1" }
+    }
+  },
+  "durationHours": {
+    "message": "$VALUE$ 小时",
+    "placeholders": {
+      "value": { "content": "$1" }
+    }
+  },
+  "emptyTopSites": { "message": "暂无常访问网站" },
+  "emptyFolder": { "message": "此文件夹为空" },
+  "emptyBookmarks": { "message": "暂无可显示的收藏" },
+  "loadingDayHistory": { "message": "正在加载当日记录…" },
+  "historyRetentionLimit": { "message": "浏览器仅保留约 90 天历史明细" },
+  "emptyDayHistory": { "message": "当日暂无浏览记录" },
+  "summarySyncing": { "message": "正在统计本地浏览记录…" },
+  "summaryEmptyMonth": { "message": "本月暂无浏览记录" },
+  "unitDayOne": { "message": "1 天" },
+  "unitDays": {
+    "message": "$COUNT$ 天",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "unitVisitOne": { "message": "1 次" },
+  "unitVisits": {
+    "message": "$COUNT$ 次",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "summaryActive": {
+    "message": "活跃 $DAYS$ · $VISITS$",
+    "placeholders": {
+      "days": { "content": "$1" },
+      "visits": { "content": "$2" }
+    }
+  },
+  "summaryActiveWithDuration": {
+    "message": "活跃 $DAYS$ · $VISITS$ · 约 $DURATION$",
+    "placeholders": {
+      "days": { "content": "$1" },
+      "visits": { "content": "$2" },
+      "duration": { "content": "$3" }
+    }
+  },
+  "tooltipNoActivity": { "message": "无浏览记录" },
+  "tooltipVisitOne": { "message": "1 次访问" },
+  "tooltipVisits": {
+    "message": "$COUNT$ 次访问",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "tooltipDetailWithDuration": {
+    "message": "活跃约 $DURATION$ · $VISITS$",
+    "placeholders": {
+      "duration": { "content": "$1" },
+      "visits": { "content": "$2" }
+    }
+  }
+}

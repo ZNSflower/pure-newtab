@@ -1,0 +1,119 @@
+{
+  "dateFormatStyle": { "message": "zh" },
+  "extName": { "message": "純淨空分頁" },
+  "extDescription": { "message": "極致輕量、完全離線的極簡新分頁，內建方塊海洋背景、時間、常訪網站、書籤列／瀏覽紀錄與瀏覽頻率熱力圖。" },
+  "pageTitle": { "message": "新分頁" },
+  "ariaClockSection": { "message": "目前時間" },
+  "clockToggleTitle": { "message": "點擊切換顯示秒數" },
+  "ariaLibrarySection": { "message": "常訪、書籤與紀錄" },
+  "ariaTabSwitch": { "message": "清單切換" },
+  "tabTopSites": { "message": "常訪" },
+  "tabBookmarks": { "message": "書籤" },
+  "tabHistory": { "message": "紀錄" },
+  "bmBackTitle": { "message": "返回上層資料夾" },
+  "prevHistoryDayTitle": { "message": "前一天" },
+  "historyDateResetTitle": { "message": "點擊回到今天" },
+  "nextHistoryDayTitle": { "message": "後一天" },
+  "ariaHeatmapSection": { "message": "每月瀏覽頻率熱力圖" },
+  "monthResetTitle": { "message": "點擊回到本月" },
+  "prevMonthTitle": { "message": "上個月" },
+  "nextMonthTitle": { "message": "下個月" },
+  "weekdaySun": { "message": "日" },
+  "weekdayMon": { "message": "一" },
+  "weekdayTue": { "message": "二" },
+  "weekdayWed": { "message": "三" },
+  "weekdayThu": { "message": "四" },
+  "weekdayFri": { "message": "五" },
+  "weekdaySat": { "message": "六" },
+  "clockWeekdaySun": { "message": "週日" },
+  "clockWeekdayMon": { "message": "週一" },
+  "clockWeekdayTue": { "message": "週二" },
+  "clockWeekdayWed": { "message": "週三" },
+  "clockWeekdayThu": { "message": "週四" },
+  "clockWeekdayFri": { "message": "週五" },
+  "clockWeekdaySat": { "message": "週六" },
+  "themeToggleTitle": { "message": "切換深淺主題" },
+  "themeSwitchToLight": { "message": "切換至淺色主題" },
+  "themeSwitchToDark": { "message": "切換至深色主題" },
+  "undoBtn": { "message": "復原" },
+  "toastRemoved": {
+    "message": "已移除 $SITE$",
+    "placeholders": {
+      "site": { "content": "$1" }
+    }
+  },
+  "removeBtnTitle": { "message": "移除" },
+  "removeBtnAria": {
+    "message": "移除 $SITE$",
+    "placeholders": {
+      "site": { "content": "$1" }
+    }
+  },
+  "defaultFolderName": { "message": "資料夾" },
+  "dateToday": { "message": "今天" },
+  "dateYesterday": { "message": "昨天" },
+  "durationMinutes": {
+    "message": "$VALUE$ 分鐘",
+    "placeholders": {
+      "value": { "content": "$1" }
+    }
+  },
+  "durationHours": {
+    "message": "$VALUE$ 小時",
+    "placeholders": {
+      "value": { "content": "$1" }
+    }
+  },
+  "emptyTopSites": { "message": "暫無常訪網站" },
+  "emptyFolder": { "message": "此資料夾為空" },
+  "emptyBookmarks": { "message": "暫無可顯示的書籤" },
+  "loadingDayHistory": { "message": "正在載入當日紀錄…" },
+  "historyRetentionLimit": { "message": "瀏覽器僅保留約 90 天歷史明細" },
+  "emptyDayHistory": { "message": "當日暫無瀏覽紀錄" },
+  "summarySyncing": { "message": "正在統計本機瀏覽紀錄…" },
+  "summaryEmptyMonth": { "message": "本月暫無瀏覽紀錄" },
+  "unitDayOne": { "message": "1 天" },
+  "unitDays": {
+    "message": "$COUNT$ 天",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "unitVisitOne": { "message": "1 次" },
+  "unitVisits": {
+    "message": "$COUNT$ 次",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "summaryActive": {
+    "message": "活躍 $DAYS$ · $VISITS$",
+    "placeholders": {
+      "days": { "content": "$1" },
+      "visits": { "content": "$2" }
+    }
+  },
+  "summaryActiveWithDuration": {
+    "message": "活躍 $DAYS$ · $VISITS$ · 約 $DURATION$",
+    "placeholders": {
+      "days": { "content": "$1" },
+      "visits": { "content": "$2" },
+      "duration": { "content": "$3" }
+    }
+  },
+  "tooltipNoActivity": { "message": "無瀏覽紀錄" },
+  "tooltipVisitOne": { "message": "1 次瀏覽" },
+  "tooltipVisits": {
+    "message": "$COUNT$ 次瀏覽",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "tooltipDetailWithDuration": {
+    "message": "活躍約 $DURATION$ · $VISITS$",
+    "placeholders": {
+      "duration": { "content": "$1" },
+      "visits": { "content": "$2" }
+    }
+  }
+}
