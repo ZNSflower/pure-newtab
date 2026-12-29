@@ -19,7 +19,6 @@ Ultra-lightweight, 100% offline Manifest V3 New Tab extension for Microsoft Edge
   3. **Monthly Browsing Activity Heatmap**: 7-column calendar heatmap powered by incremental local `chrome.history` indexing and `chrome.storage.local` caching (active days, visit count, estimated active hours), hover tooltips, `←` / `→` month navigation, and click-to-jump into that day's History.
 - **30fps Pixel-Ocean Background**: 100% original offline Canvas 2D simulation featuring multi-shade rounded squares, schooling fish, articulated swimmers, and interactive wake ripples — capped at 30fps, pauses in background tabs, and respects `prefers-reduced-motion`.
 - **Light & Dark Themes**: Follows system preference by default with a bottom-right one-click toggle; Dark mode uses flat neutral Edge gray (`#202020`, zero gradients).
-- **Automatic i18n**: Native offline `chrome.i18n` (`_locales/`) automatically follows your browser/system language (`en`, `zh_CN`, `zh_TW`).
 
 ### Installation
 
@@ -92,7 +91,6 @@ pure-blank-newtab/
   3. **月度浏览频率热力图**：7 列月历热力图，基于本地 `chrome.history` 增量统计与 `chrome.storage.local` 缓存（活跃天数、访问次数、估算时长），支持 `←` / `→` 翻月、悬浮查看详情与点击直达当日历史。
 - **30fps 方块海洋背景**：纯原创离线 Canvas 2D 渲染，由不同深浅的细密圆角方格子组成游动轮廓、小鱼群与交互水波尾迹；限制在 30fps 省电渲染，后台自动暂停，尊重系统减弱动态效果设置。
 - **深浅双主题**：默认跟随系统，右下角按钮一键切换并记住偏好；深色为与 Edge 浏览器一致的纯灰 `#202020`（无渐变），浅色为留白纸感。
-- **自动跟随浏览器语言**：基于原生离线 `chrome.i18n`（`_locales/`），自动适配简体中文、繁体中文与英文（其余语言默认英文）。
 
 ### 安装与升级（v1.5.0）
 
