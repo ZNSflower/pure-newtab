@@ -35,6 +35,13 @@
   "themeToggleTitle": { "message": "切換深淺主題" },
   "themeSwitchToLight": { "message": "切換至淺色主題" },
   "themeSwitchToDark": { "message": "切換至深色主題" },
+  "paletteBtnTitle": { "message": "配色主題" },
+  "ariaPaletteMenu": { "message": "選擇配色主題" },
+  "paletteClassic": { "message": "經典" },
+  "paletteAbyss": { "message": "深海" },
+  "paletteForest": { "message": "松林" },
+  "paletteAmber": { "message": "暖砂" },
+  "paletteDusk": { "message": "暮紫" },
   "undoBtn": { "message": "復原" },
   "toastRemoved": {
     "message": "已移除 $SITE$",

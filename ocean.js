@@ -21,15 +21,90 @@
   ];
 
   const PALETTES = {
-    dark: {
-      swimmer: ['#2c2c2c', '#3b3b3b', '#4f4f4f', '#666666', '#828282', '#a2a2a2'],
-      fish: ['#2d2d2d', '#3a3a3a', '#4d4d4d', '#646464'],
-      wake: ['#272727', '#2f2f2f', '#393939']
+    classic: {
+      dark: {
+        bg: '#202020',
+        swimmer: ['#2c2c2c', '#3b3b3b', '#4f4f4f', '#666666', '#828282', '#a2a2a2'],
+        fish: ['#2d2d2d', '#3a3a3a', '#4d4d4d', '#646464'],
+        wake: ['#272727', '#2f2f2f', '#393939'],
+        rim: '#eef2f6'
+      },
+      light: {
+        bg: '#ffffff',
+        swimmer: ['#eeeeee', '#dcdcdc', '#c4c4c4', '#a6a6a6', '#868686', '#666666'],
+        fish: ['#ebebeb', '#dcdcdc', '#c6c6c6', '#a8a8a8'],
+        wake: ['#f5f5f5', '#ececec', '#e0e0e0'],
+        rim: '#64705b',
+        rimInner: '#ffffff'
+      }
     },
-    light: {
-      swimmer: ['#eeeeee', '#dcdcdc', '#c4c4c4', '#a6a6a6', '#868686', '#666666'],
-      fish: ['#ebebeb', '#dcdcdc', '#c6c6c6', '#a8a8a8'],
-      wake: ['#f5f5f5', '#ececec', '#e0e0e0']
+    abyss: {
+      dark: {
+        bg: '#131b24',
+        swimmer: ['#1c2a38', '#25394d', '#33506b', '#476e91', '#6290b8', '#8ab8df'],
+        fish: ['#1d2c3a', '#263a4e', '#35526d', '#4c7396'],
+        wake: ['#18232f', '#1e2c3b', '#26384b'],
+        rim: '#b8ddff'
+      },
+      light: {
+        bg: '#f4f8fc',
+        swimmer: ['#e3eef8', '#cde0f2', '#afcce8', '#8ab3da', '#6595c4', '#4373a3'],
+        fish: ['#e1edf8', '#cde0f1', '#b0cce6', '#8ab2d8'],
+        wake: ['#ebf3fa', '#dfecf7', '#d1e3f3'],
+        rim: '#466c96',
+        rimInner: '#ffffff'
+      }
+    },
+    forest: {
+      dark: {
+        bg: '#151d18',
+        swimmer: ['#1e2c23', '#273b2f', '#355240', '#487057', '#619373', '#85ba98'],
+        fish: ['#1f2d24', '#283c30', '#375542', '#4d755c'],
+        wake: ['#1a251e', '#202e25', '#283a2f'],
+        rim: '#b5ebc8'
+      },
+      light: {
+        bg: '#f4f7f3',
+        swimmer: ['#e2ece2', '#ccdecd', '#aec9b0', '#8bb08f', '#68926d', '#47724d'],
+        fish: ['#e0ebe0', '#cadcca', '#adc8af', '#88ae8c'],
+        wake: ['#eaf1ea', '#deeadf', '#d0e1d1'],
+        rim: '#4c7453',
+        rimInner: '#ffffff'
+      }
+    },
+    amber: {
+      dark: {
+        bg: '#1c1815',
+        swimmer: ['#29231e', '#382f27', '#4d4034', '#695746', '#8b735c', '#b39579'],
+        fish: ['#2b241f', '#393028', '#504236', '#6e5b49'],
+        wake: ['#231e1a', '#2b2520', '#362e27'],
+        rim: '#f2d4b0'
+      },
+      light: {
+        bg: '#faf6f0',
+        swimmer: ['#efe6da', '#e0d1be', '#cbb69b', '#b09575', '#917452', '#6f5436'],
+        fish: ['#eee5d8', '#dfd0bc', '#c9b498', '#ae9372'],
+        wake: ['#f5eee4', '#ece2d4', '#e2d4c2'],
+        rim: '#876645',
+        rimInner: '#ffffff'
+      }
+    },
+    dusk: {
+      dark: {
+        bg: '#181620',
+        swimmer: ['#232030', '#2f2b42', '#423c5c', '#5b527d', '#796ea3', '#9e92cc'],
+        fish: ['#242132', '#312c44', '#453f60', '#605784'],
+        wake: ['#1e1b28', '#252232', '#2f2b3f'],
+        rim: '#d6c8ff'
+      },
+      light: {
+        bg: '#f7f5fa',
+        swimmer: ['#eae5f3', '#d9d0ea', '#c1b4dc', '#a391c7', '#836fb0', '#634f91'],
+        fish: ['#e8e3f2', '#d7cee9', '#bfb1da', '#a18fc5'],
+        wake: ['#f0ecf7', '#e6e0f2', '#dad1eb'],
+        rim: '#6b5994',
+        rimInner: '#ffffff'
+      }
     }
   };
 
@@ -115,11 +190,12 @@
     targetCtx.closePath();
   }
 
-  function create(canvas, initialTheme) {
+  function create(canvas, initialTheme, initialPalette) {
     const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
     if (!ctx) {
       return {
         setTheme() {},
+        setPalette() {},
         destroy() {}
       };
     }
@@ -153,6 +229,14 @@
     }
 
     let theme = initialTheme === 'dark' ? 'dark' : 'light';
+    let paletteName =
+      typeof initialPalette === 'string' && Object.prototype.hasOwnProperty.call(PALETTES, initialPalette)
+        ? initialPalette
+        : 'classic';
+
+    function getActivePalette() {
+      return PALETTES[paletteName][theme];
+    }
     let canvasLeft = 0;
     let canvasTop = 0;
     let width = 0;
@@ -236,7 +320,7 @@
         return;
       }
       bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      bgCtx.fillStyle = theme === 'dark' ? '#202020' : '#ffffff';
+      bgCtx.fillStyle = getActivePalette().bg;
       bgCtx.fillRect(0, 0, width, height);
     }
 
@@ -1457,8 +1541,10 @@
 
       rimDirty = true;
 
+      const palette = getActivePalette();
+
       if (theme === 'dark') {
-        paintSoftRibbon(rimCtx, '#eef2f6', 28, 0.055, maskCanvas);
+        paintSoftRibbon(rimCtx, palette.rim, 28, 0.055, maskCanvas);
         return;
       }
 
@@ -1466,12 +1552,12 @@
       rimCtx.setTransform(1, 0, 0, 1, 0, 0);
       rimCtx.clearRect(0, 0, rimCanvas.width, rimCanvas.height);
 
-      // Light mode Pass 1: soft translucent rim tint for contrast against white cards
-      paintSoftRibbon(workCtx, '#64705b', 28, 0.038, maskCanvas);
+      // Light mode Pass 1: soft translucent rim tint for contrast against light cards
+      paintSoftRibbon(workCtx, palette.rim, 28, 0.038, maskCanvas);
       rimCtx.drawImage(workCanvas, 0, 0);
 
       // Light mode Pass 2: soft inner specular bevel highlight
-      paintSoftRibbon(workCtx, '#ffffff', 24, 0.075, innerMaskCanvas);
+      paintSoftRibbon(workCtx, palette.rimInner, 24, 0.075, innerMaskCanvas);
       rimCtx.drawImage(workCanvas, 0, 0);
     }
 
@@ -1483,7 +1569,7 @@
       rasterizeSwimmers();
       updateWake(dt);
 
-      const palette = PALETTES[theme];
+      const palette = getActivePalette();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(bgCanvas, 0, 0);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1654,7 +1740,7 @@
       if (reducedMotion.matches) {
         return;
       }
-      if (event.target && event.target.closest && event.target.closest('#dashboard, #btn-theme, #undo-toast')) {
+      if (event.target && event.target.closest && event.target.closest('#dashboard, #corner-controls, #btn-theme, #theme-popover, #undo-toast')) {
         return;
       }
       const x = event.clientX - canvasLeft;
@@ -1704,6 +1790,18 @@
           return;
         }
         theme = normalized;
+        paintBackground();
+        renderFrame(0, false);
+      },
+      setPalette(nextPalette) {
+        const normalized =
+          typeof nextPalette === 'string' && Object.prototype.hasOwnProperty.call(PALETTES, nextPalette)
+            ? nextPalette
+            : 'classic';
+        if (normalized === paletteName) {
+          return;
+        }
+        paletteName = normalized;
         paintBackground();
         renderFrame(0, false);
       },

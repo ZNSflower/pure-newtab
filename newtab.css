@@ -28,6 +28,124 @@
   --cell-fg-2: #1f2328;
   --cell-fg-3: #ffffff;
   --cell-fg-4: #ffffff;
+  --toast-progress-bg: rgba(92, 101, 77, 0.14);
+  --toast-progress-edge: rgba(92, 101, 77, 0.30);
+}
+
+html[data-palette="abyss"] {
+  --bg: #f4f8fc;
+  --glow: rgba(182, 212, 238, 0.28);
+  --card-bg: rgba(240, 246, 252, 0.74);
+  --card-shadow: 0 12px 36px rgba(24, 58, 96, 0.075), 0 2px 6px rgba(24, 58, 96, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+  --border: rgba(54, 92, 134, 0.16);
+  --text: #1c2b3a;
+  --muted: #5e7389;
+  --item-bg: rgba(44, 88, 136, 0.05);
+  --surface-hover: rgba(44, 88, 136, 0.10);
+  --switch-bg: rgba(227, 237, 247, 0.84);
+  --switch-active-bg: rgba(255, 255, 255, 0.95);
+  --switch-shadow: 0 1px 2px rgba(24, 58, 96, 0.09);
+  --tooltip-bg: rgba(22, 36, 52, 0.95);
+  --today-ring: #2563a8;
+  --level-0: rgba(196, 214, 232, 0.52);
+  --level-1: #bae0ff;
+  --level-2: #69b1ff;
+  --level-3: #2b7de9;
+  --level-4: #1554ad;
+  --cell-fg-0: #4c647c;
+  --cell-fg-1: #162a40;
+  --cell-fg-2: #122438;
+  --cell-fg-3: #ffffff;
+  --cell-fg-4: #ffffff;
+  --toast-progress-bg: rgba(43, 125, 233, 0.14);
+  --toast-progress-edge: rgba(43, 125, 233, 0.34);
+}
+
+html[data-palette="forest"] {
+  --bg: #f4f7f3;
+  --glow: rgba(180, 214, 184, 0.28);
+  --card-bg: rgba(239, 245, 238, 0.74);
+  --card-shadow: 0 12px 36px rgba(26, 62, 38, 0.07), 0 2px 6px rgba(26, 62, 38, 0.038), inset 0 1px 0 rgba(255, 255, 255, 0.50);
+  --border: rgba(58, 102, 72, 0.16);
+  --text: #1f2f24;
+  --muted: #5f7565;
+  --item-bg: rgba(48, 96, 64, 0.05);
+  --surface-hover: rgba(48, 96, 64, 0.10);
+  --switch-bg: rgba(226, 236, 225, 0.84);
+  --switch-active-bg: rgba(255, 255, 255, 0.95);
+  --switch-shadow: 0 1px 2px rgba(26, 62, 38, 0.08);
+  --tooltip-bg: rgba(24, 42, 30, 0.95);
+  --today-ring: #2a7d4b;
+  --level-0: rgba(198, 216, 200, 0.54);
+  --level-1: #b7ebc6;
+  --level-2: #63c987;
+  --level-3: #2f9e5b;
+  --level-4: #1b6b3c;
+  --cell-fg-0: #4f6655;
+  --cell-fg-1: #183021;
+  --cell-fg-2: #142a1c;
+  --cell-fg-3: #ffffff;
+  --cell-fg-4: #ffffff;
+  --toast-progress-bg: rgba(47, 158, 91, 0.14);
+  --toast-progress-edge: rgba(47, 158, 91, 0.34);
+}
+
+html[data-palette="amber"] {
+  --bg: #faf6f0;
+  --glow: rgba(236, 206, 164, 0.30);
+  --card-bg: rgba(248, 242, 233, 0.75);
+  --card-shadow: 0 12px 36px rgba(96, 62, 26, 0.07), 0 2px 6px rgba(96, 62, 26, 0.038), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --border: rgba(138, 98, 54, 0.16);
+  --text: #33261b;
+  --muted: #846e58;
+  --item-bg: rgba(132, 92, 48, 0.05);
+  --surface-hover: rgba(132, 92, 48, 0.10);
+  --switch-bg: rgba(239, 230, 217, 0.84);
+  --switch-active-bg: rgba(255, 252, 247, 0.96);
+  --switch-shadow: 0 1px 2px rgba(96, 62, 26, 0.09);
+  --tooltip-bg: rgba(44, 33, 24, 0.95);
+  --today-ring: #b5661c;
+  --level-0: rgba(224, 211, 194, 0.56);
+  --level-1: #fde0b4;
+  --level-2: #f4b266;
+  --level-3: #d97c2b;
+  --level-4: #9e4d12;
+  --cell-fg-0: #6e5a47;
+  --cell-fg-1: #3b2612;
+  --cell-fg-2: #33200e;
+  --cell-fg-3: #ffffff;
+  --cell-fg-4: #ffffff;
+  --toast-progress-bg: rgba(217, 124, 43, 0.15);
+  --toast-progress-edge: rgba(217, 124, 43, 0.36);
+}
+
+html[data-palette="dusk"] {
+  --bg: #f7f5fa;
+  --glow: rgba(206, 192, 232, 0.28);
+  --card-bg: rgba(244, 241, 249, 0.74);
+  --card-shadow: 0 12px 36px rgba(64, 46, 108, 0.075), 0 2px 6px rgba(64, 46, 108, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+  --border: rgba(98, 76, 142, 0.16);
+  --text: #292336;
+  --muted: #726885;
+  --item-bg: rgba(92, 70, 138, 0.05);
+  --surface-hover: rgba(92, 70, 138, 0.10);
+  --switch-bg: rgba(233, 228, 243, 0.84);
+  --switch-active-bg: rgba(255, 255, 255, 0.95);
+  --switch-shadow: 0 1px 2px rgba(64, 46, 108, 0.09);
+  --tooltip-bg: rgba(34, 28, 52, 0.95);
+  --today-ring: #6d4fc2;
+  --level-0: rgba(212, 204, 228, 0.54);
+  --level-1: #ddd0fb;
+  --level-2: #b495f5;
+  --level-3: #835ce0;
+  --level-4: #5634a8;
+  --cell-fg-0: #5f5573;
+  --cell-fg-1: #281b44;
+  --cell-fg-2: #22163b;
+  --cell-fg-3: #ffffff;
+  --cell-fg-4: #ffffff;
+  --toast-progress-bg: rgba(131, 92, 224, 0.14);
+  --toast-progress-edge: rgba(131, 92, 224, 0.34);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -61,6 +179,128 @@
     --cell-fg-2: #f0f0f0;
     --cell-fg-3: #141414;
     --cell-fg-4: #141414;
+    --toast-progress-bg: rgba(255, 255, 255, 0.11);
+    --toast-progress-edge: rgba(255, 255, 255, 0.28);
+  }
+
+  :root:not([data-theme="light"])[data-palette="abyss"] {
+    --bg: #131b24;
+    --glow: transparent;
+    --card-bg: rgba(26, 37, 49, 0.74);
+    --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(164, 208, 250, 0.06);
+    --border: rgba(148, 194, 240, 0.14);
+    --text: #e2edf8;
+    --muted: #839cb4;
+    --item-bg: rgba(148, 194, 240, 0.045);
+    --surface-hover: rgba(148, 194, 240, 0.10);
+    --switch-bg: rgba(19, 27, 36, 0.80);
+    --switch-active-bg: rgba(40, 56, 74, 0.92);
+    --tooltip-bg: rgba(22, 33, 45, 0.96);
+    --tooltip-fg: #e8f2fc;
+    --tooltip-muted: #9cb5ce;
+    --today-ring: #7cc4fa;
+    --level-0: rgba(38, 52, 68, 0.84);
+    --level-1: #163a5c;
+    --level-2: #1d5d96;
+    --level-3: #368ce2;
+    --level-4: #70c1ff;
+    --cell-fg-0: #7f98b0;
+    --cell-fg-1: #c8def2;
+    --cell-fg-2: #ebf5ff;
+    --cell-fg-3: #0e1924;
+    --cell-fg-4: #0b141e;
+    --toast-progress-bg: rgba(112, 193, 255, 0.16);
+    --toast-progress-edge: rgba(112, 193, 255, 0.38);
+  }
+
+  :root:not([data-theme="light"])[data-palette="forest"] {
+    --bg: #151d18;
+    --glow: transparent;
+    --card-bg: rgba(27, 38, 31, 0.74);
+    --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(168, 228, 186, 0.06);
+    --border: rgba(148, 212, 168, 0.13);
+    --text: #e2efe6;
+    --muted: #85a18e;
+    --item-bg: rgba(148, 212, 168, 0.045);
+    --surface-hover: rgba(148, 212, 168, 0.10);
+    --switch-bg: rgba(21, 29, 24, 0.80);
+    --switch-active-bg: rgba(41, 58, 47, 0.92);
+    --tooltip-bg: rgba(24, 34, 28, 0.96);
+    --tooltip-fg: #e8f5ec;
+    --tooltip-muted: #9ebaa7;
+    --today-ring: #74d697;
+    --level-0: rgba(39, 54, 44, 0.84);
+    --level-1: #17452b;
+    --level-2: #206e41;
+    --level-3: #36a866;
+    --level-4: #6ce09b;
+    --cell-fg-0: #809b89;
+    --cell-fg-1: #c9e6d3;
+    --cell-fg-2: #ebf9f0;
+    --cell-fg-3: #0f1c14;
+    --cell-fg-4: #0b1610;
+    --toast-progress-bg: rgba(108, 224, 155, 0.15);
+    --toast-progress-edge: rgba(108, 224, 155, 0.36);
+  }
+
+  :root:not([data-theme="light"])[data-palette="amber"] {
+    --bg: #1c1815;
+    --glow: transparent;
+    --card-bg: rgba(38, 32, 28, 0.74);
+    --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(244, 208, 166, 0.06);
+    --border: rgba(235, 194, 148, 0.13);
+    --text: #f0e7dd;
+    --muted: #a49280;
+    --item-bg: rgba(235, 194, 148, 0.045);
+    --surface-hover: rgba(235, 194, 148, 0.10);
+    --switch-bg: rgba(28, 24, 21, 0.80);
+    --switch-active-bg: rgba(56, 47, 40, 0.92);
+    --tooltip-bg: rgba(34, 28, 24, 0.96);
+    --tooltip-fg: #f5ede4;
+    --tooltip-muted: #bcae9e;
+    --today-ring: #efb36c;
+    --level-0: rgba(54, 46, 39, 0.84);
+    --level-1: #523318;
+    --level-2: #8a531f;
+    --level-3: #cf8230;
+    --level-4: #f5b963;
+    --cell-fg-0: #9c8a79;
+    --cell-fg-1: #ecd6bf;
+    --cell-fg-2: #fff2e3;
+    --cell-fg-3: #1c140c;
+    --cell-fg-4: #18110a;
+    --toast-progress-bg: rgba(245, 185, 99, 0.16);
+    --toast-progress-edge: rgba(245, 185, 99, 0.38);
+  }
+
+  :root:not([data-theme="light"])[data-palette="dusk"] {
+    --bg: #181620;
+    --glow: transparent;
+    --card-bg: rgba(32, 29, 43, 0.74);
+    --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(206, 192, 246, 0.06);
+    --border: rgba(186, 168, 232, 0.14);
+    --text: #ebe7f5;
+    --muted: #988faf;
+    --item-bg: rgba(186, 168, 232, 0.045);
+    --surface-hover: rgba(186, 168, 232, 0.10);
+    --switch-bg: rgba(24, 22, 32, 0.80);
+    --switch-active-bg: rgba(48, 43, 64, 0.92);
+    --tooltip-bg: rgba(28, 25, 38, 0.96);
+    --tooltip-fg: #f1eef9;
+    --tooltip-muted: #b2a9c8;
+    --today-ring: #b79cf7;
+    --level-0: rgba(46, 42, 61, 0.84);
+    --level-1: #34245c;
+    --level-2: #543799;
+    --level-3: #835ce0;
+    --level-4: #b999ff;
+    --cell-fg-0: #9087a8;
+    --cell-fg-1: #d9cef5;
+    --cell-fg-2: #f2edff;
+    --cell-fg-3: #141020;
+    --cell-fg-4: #100c1c;
+    --toast-progress-bg: rgba(185, 153, 255, 0.16);
+    --toast-progress-edge: rgba(185, 153, 255, 0.38);
   }
 }
 
@@ -94,6 +334,128 @@ html[data-theme="dark"] {
   --cell-fg-2: #f0f0f0;
   --cell-fg-3: #141414;
   --cell-fg-4: #141414;
+  --toast-progress-bg: rgba(255, 255, 255, 0.11);
+  --toast-progress-edge: rgba(255, 255, 255, 0.28);
+}
+
+html[data-theme="dark"][data-palette="abyss"] {
+  --bg: #131b24;
+  --glow: transparent;
+  --card-bg: rgba(26, 37, 49, 0.74);
+  --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(164, 208, 250, 0.06);
+  --border: rgba(148, 194, 240, 0.14);
+  --text: #e2edf8;
+  --muted: #839cb4;
+  --item-bg: rgba(148, 194, 240, 0.045);
+  --surface-hover: rgba(148, 194, 240, 0.10);
+  --switch-bg: rgba(19, 27, 36, 0.80);
+  --switch-active-bg: rgba(40, 56, 74, 0.92);
+  --tooltip-bg: rgba(22, 33, 45, 0.96);
+  --tooltip-fg: #e8f2fc;
+  --tooltip-muted: #9cb5ce;
+  --today-ring: #7cc4fa;
+  --level-0: rgba(38, 52, 68, 0.84);
+  --level-1: #163a5c;
+  --level-2: #1d5d96;
+  --level-3: #368ce2;
+  --level-4: #70c1ff;
+  --cell-fg-0: #7f98b0;
+  --cell-fg-1: #c8def2;
+  --cell-fg-2: #ebf5ff;
+  --cell-fg-3: #0e1924;
+  --cell-fg-4: #0b141e;
+  --toast-progress-bg: rgba(112, 193, 255, 0.16);
+  --toast-progress-edge: rgba(112, 193, 255, 0.38);
+}
+
+html[data-theme="dark"][data-palette="forest"] {
+  --bg: #151d18;
+  --glow: transparent;
+  --card-bg: rgba(27, 38, 31, 0.74);
+  --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(168, 228, 186, 0.06);
+  --border: rgba(148, 212, 168, 0.13);
+  --text: #e2efe6;
+  --muted: #85a18e;
+  --item-bg: rgba(148, 212, 168, 0.045);
+  --surface-hover: rgba(148, 212, 168, 0.10);
+  --switch-bg: rgba(21, 29, 24, 0.80);
+  --switch-active-bg: rgba(41, 58, 47, 0.92);
+  --tooltip-bg: rgba(24, 34, 28, 0.96);
+  --tooltip-fg: #e8f5ec;
+  --tooltip-muted: #9ebaa7;
+  --today-ring: #74d697;
+  --level-0: rgba(39, 54, 44, 0.84);
+  --level-1: #17452b;
+  --level-2: #206e41;
+  --level-3: #36a866;
+  --level-4: #6ce09b;
+  --cell-fg-0: #809b89;
+  --cell-fg-1: #c9e6d3;
+  --cell-fg-2: #ebf9f0;
+  --cell-fg-3: #0f1c14;
+  --cell-fg-4: #0b1610;
+  --toast-progress-bg: rgba(108, 224, 155, 0.15);
+  --toast-progress-edge: rgba(108, 224, 155, 0.36);
+}
+
+html[data-theme="dark"][data-palette="amber"] {
+  --bg: #1c1815;
+  --glow: transparent;
+  --card-bg: rgba(38, 32, 28, 0.74);
+  --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(244, 208, 166, 0.06);
+  --border: rgba(235, 194, 148, 0.13);
+  --text: #f0e7dd;
+  --muted: #a49280;
+  --item-bg: rgba(235, 194, 148, 0.045);
+  --surface-hover: rgba(235, 194, 148, 0.10);
+  --switch-bg: rgba(28, 24, 21, 0.80);
+  --switch-active-bg: rgba(56, 47, 40, 0.92);
+  --tooltip-bg: rgba(34, 28, 24, 0.96);
+  --tooltip-fg: #f5ede4;
+  --tooltip-muted: #bcae9e;
+  --today-ring: #efb36c;
+  --level-0: rgba(54, 46, 39, 0.84);
+  --level-1: #523318;
+  --level-2: #8a531f;
+  --level-3: #cf8230;
+  --level-4: #f5b963;
+  --cell-fg-0: #9c8a79;
+  --cell-fg-1: #ecd6bf;
+  --cell-fg-2: #fff2e3;
+  --cell-fg-3: #1c140c;
+  --cell-fg-4: #18110a;
+  --toast-progress-bg: rgba(245, 185, 99, 0.16);
+  --toast-progress-edge: rgba(245, 185, 99, 0.38);
+}
+
+html[data-theme="dark"][data-palette="dusk"] {
+  --bg: #181620;
+  --glow: transparent;
+  --card-bg: rgba(32, 29, 43, 0.74);
+  --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(206, 192, 246, 0.06);
+  --border: rgba(186, 168, 232, 0.14);
+  --text: #ebe7f5;
+  --muted: #988faf;
+  --item-bg: rgba(186, 168, 232, 0.045);
+  --surface-hover: rgba(186, 168, 232, 0.10);
+  --switch-bg: rgba(24, 22, 32, 0.80);
+  --switch-active-bg: rgba(48, 43, 64, 0.92);
+  --tooltip-bg: rgba(28, 25, 38, 0.96);
+  --tooltip-fg: #f1eef9;
+  --tooltip-muted: #b2a9c8;
+  --today-ring: #b79cf7;
+  --level-0: rgba(46, 42, 61, 0.84);
+  --level-1: #34245c;
+  --level-2: #543799;
+  --level-3: #835ce0;
+  --level-4: #b999ff;
+  --cell-fg-0: #9087a8;
+  --cell-fg-1: #d9cef5;
+  --cell-fg-2: #f2edff;
+  --cell-fg-3: #141020;
+  --cell-fg-4: #100c1c;
+  --toast-progress-bg: rgba(185, 153, 255, 0.16);
+  --toast-progress-edge: rgba(185, 153, 255, 0.38);
 }
 
 *,
@@ -279,12 +641,22 @@ html[data-theme="dark"] .soft-light {
   height: 24px;
   padding: 0;
   border-radius: 5px;
-  font-size: 16px;
-  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nav-chevron {
+  width: 14px;
+  height: 14px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   flex-shrink: 0;
 }
 
@@ -305,6 +677,7 @@ html[data-theme="dark"] .soft-light {
 .month-title:focus-visible,
 .seg-btn:focus-visible,
 .theme-btn:focus-visible,
+.palette-option:focus-visible,
 .site-tile-link:focus-visible,
 .site-remove-btn:focus-visible,
 .lib-item:focus-visible,
@@ -536,13 +909,17 @@ html[data-theme="dark"] .soft-light {
   border: 0;
   background: transparent;
   color: var(--text);
-  padding: 2px 4px;
+  height: 24px;
+  padding: 0 4px;
   margin-left: -4px;
   border-radius: 5px;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -663,11 +1040,8 @@ html[data-theme="dark"] .soft-light {
 }
 
 .bm-back-chevron {
-  font-size: 15px;
-  line-height: 1;
-  position: relative;
-  top: -0.5px;
-  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
 }
 
 .bm-folder-name {
@@ -689,11 +1063,18 @@ html[data-theme="dark"] .soft-light {
   border: 0;
   background: transparent;
   color: var(--muted);
-  padding: 2px 5px;
+  min-width: 72px;
+  height: 24px;
+  padding: 0 6px;
   border-radius: 5px;
   font: inherit;
   font-size: 12px;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -786,14 +1167,20 @@ html[data-theme="dark"] .soft-light {
   color: var(--muted);
 }
 
-/* ── Bottom-right Theme Toggle ───────────────────────────────────────── */
+/* ── Bottom-right Controls & Palette Popover ─────────────────────────── */
 
-.theme-btn {
-  appearance: none;
+.corner-controls {
   position: fixed;
   right: 24px;
   bottom: 24px;
   z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-btn {
+  appearance: none;
   width: 34px;
   height: 34px;
   padding: 0;
@@ -811,8 +1198,13 @@ html[data-theme="dark"] .soft-light {
   transition: background 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
 }
 
-.theme-btn:hover {
+.theme-btn:hover,
+.palette-btn[aria-expanded="true"] {
   color: var(--text);
+}
+
+.palette-btn[aria-expanded="true"] {
+  border-color: var(--muted);
 }
 
 .theme-btn svg {
@@ -823,6 +1215,100 @@ html[data-theme="dark"] .soft-light {
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.theme-popover {
+  position: fixed;
+  right: 24px;
+  bottom: 66px;
+  z-index: 15;
+  min-width: 124px;
+  padding: 5px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.palette-option {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.palette-option:hover {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.palette-option[aria-checked="true"] {
+  background-color: var(--switch-active-bg);
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: var(--switch-shadow);
+}
+
+.palette-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.swatch-classic {
+  background-color: #8c8f88;
+}
+
+.swatch-abyss {
+  background-color: #368ce2;
+}
+
+.swatch-forest {
+  background-color: #36a866;
+}
+
+.swatch-amber {
+  background-color: #d97c2b;
+}
+
+.swatch-dusk {
+  background-color: #835ce0;
+}
+
+.palette-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.palette-check {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background-color: transparent;
+  flex-shrink: 0;
+}
+
+.palette-option[aria-checked="true"] .palette-check {
+  background-color: var(--today-ring);
 }
 
 .theme-btn .icon-sun {
@@ -851,7 +1337,7 @@ html[data-theme="dark"] .theme-btn .icon-moon {
   display: none;
 }
 
-/* ── Fleeting Undo Toast ─────────────────────────────────────────────── */
+/* ── Fleeting Undo Toast (full-frame countdown bar) ──────────────────── */
 
 .undo-toast {
   position: fixed;
@@ -859,10 +1345,11 @@ html[data-theme="dark"] .theme-btn .icon-moon {
   bottom: 24px;
   transform: translateX(-50%);
   z-index: 20;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  max-width: min(360px, calc(100vw - 112px));
+  max-width: min(360px, calc(100vw - 176px));
   padding: 7px 10px 7px 14px;
   border-radius: 10px;
   border: 1px solid var(--border);
@@ -875,15 +1362,48 @@ html[data-theme="dark"] .theme-btn .icon-moon {
   line-height: 1.35;
 }
 
+.undo-toast-progress {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--toast-progress-bg);
+  border-right: 1px solid var(--toast-progress-edge);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.undo-toast-progress.is-running {
+  animation: undo-countdown 4000ms linear forwards;
+}
+
+.undo-toast-progress.is-paused {
+  animation-play-state: paused;
+}
+
+@keyframes undo-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 .undo-toast-text {
+  position: relative;
+  z-index: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--muted);
+  color: var(--text);
 }
 
 .undo-toast-btn {
+  position: relative;
+  z-index: 1;
   appearance: none;
   border: 0;
   background: var(--surface-hover);
@@ -962,14 +1482,19 @@ html[data-theme="dark"] .theme-btn .icon-moon {
     padding: 14px 14px 16px;
   }
 
-  .theme-btn {
+  .corner-controls {
     right: 16px;
     bottom: 16px;
   }
 
+  .theme-popover {
+    right: 16px;
+    bottom: 58px;
+  }
+
   .undo-toast {
-    bottom: 16px;
-    max-width: calc(100vw - 88px);
+    bottom: 60px;
+    max-width: calc(100vw - 32px);
   }
 
   .soft-light {

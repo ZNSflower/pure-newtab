@@ -35,6 +35,13 @@
   "themeToggleTitle": { "message": "Toggle light/dark theme" },
   "themeSwitchToLight": { "message": "Switch to light theme" },
   "themeSwitchToDark": { "message": "Switch to dark theme" },
+  "paletteBtnTitle": { "message": "Color theme" },
+  "ariaPaletteMenu": { "message": "Choose color theme" },
+  "paletteClassic": { "message": "Classic" },
+  "paletteAbyss": { "message": "Ocean" },
+  "paletteForest": { "message": "Forest" },
+  "paletteAmber": { "message": "Amber" },
+  "paletteDusk": { "message": "Dusk" },
   "undoBtn": { "message": "Undo" },
   "toastRemoved": {
     "message": "Removed $SITE$",

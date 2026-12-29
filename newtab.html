@@ -33,13 +33,17 @@
             <button id="btn-lib-history" class="seg-btn" type="button" role="tab" aria-selected="false" aria-controls="library-body" data-i18n="tabHistory">History</button>
           </div>
           <button id="btn-bm-back" class="bm-back-btn" type="button" data-i18n-aria-label="bmBackTitle" data-i18n-title="bmBackTitle" aria-label="Back to parent folder" title="Back to parent folder" hidden>
-            <span class="bm-back-chevron" aria-hidden="true">‹</span>
+            <svg class="nav-chevron bm-back-chevron" viewBox="0 0 16 16" aria-hidden="true"><polyline points="10 3.5 5.5 8 10 12.5"></polyline></svg>
             <span id="bm-folder-name" class="bm-folder-name"></span>
           </button>
           <div id="history-nav" class="history-nav" hidden>
-            <button id="prev-history-day" class="nav-btn" type="button" data-i18n-aria-label="prevHistoryDayTitle" data-i18n-title="prevHistoryDayTitle" aria-label="Previous day" title="Previous day">‹</button>
+            <button id="prev-history-day" class="nav-btn" type="button" data-i18n-aria-label="prevHistoryDayTitle" data-i18n-title="prevHistoryDayTitle" aria-label="Previous day" title="Previous day">
+              <svg class="nav-chevron" viewBox="0 0 16 16" aria-hidden="true"><polyline points="10 3.5 5.5 8 10 12.5"></polyline></svg>
+            </button>
             <button id="history-date-title" class="history-date-title" type="button" data-i18n-title="historyDateResetTitle" title="Click to return to today"></button>
-            <button id="next-history-day" class="nav-btn" type="button" data-i18n-aria-label="nextHistoryDayTitle" data-i18n-title="nextHistoryDayTitle" aria-label="Next day" title="Next day">›</button>
+            <button id="next-history-day" class="nav-btn" type="button" data-i18n-aria-label="nextHistoryDayTitle" data-i18n-title="nextHistoryDayTitle" aria-label="Next day" title="Next day">
+              <svg class="nav-chevron" viewBox="0 0 16 16" aria-hidden="true"><polyline points="6 3.5 10.5 8 6 12.5"></polyline></svg>
+            </button>
           </div>
         </header>
         <div id="library-body" class="library-body" data-tab="topsites" role="tabpanel"></div>
@@ -50,8 +54,12 @@
           <div class="heatmap-head-top">
             <button id="month-title" class="month-title" type="button" data-i18n-title="monthResetTitle" title="Click to return to current month"></button>
             <div class="month-arrows">
-              <button id="prev-month" class="nav-btn" type="button" data-i18n-aria-label="prevMonthTitle" data-i18n-title="prevMonthTitle" aria-label="Previous month" title="Previous month">‹</button>
-              <button id="next-month" class="nav-btn" type="button" data-i18n-aria-label="nextMonthTitle" data-i18n-title="nextMonthTitle" aria-label="Next month" title="Next month">›</button>
+              <button id="prev-month" class="nav-btn" type="button" data-i18n-aria-label="prevMonthTitle" data-i18n-title="prevMonthTitle" aria-label="Previous month" title="Previous month">
+                <svg class="nav-chevron" viewBox="0 0 16 16" aria-hidden="true"><polyline points="10 3.5 5.5 8 10 12.5"></polyline></svg>
+              </button>
+              <button id="next-month" class="nav-btn" type="button" data-i18n-aria-label="nextMonthTitle" data-i18n-title="nextMonthTitle" aria-label="Next month" title="Next month">
+                <svg class="nav-chevron" viewBox="0 0 16 16" aria-hidden="true"><polyline points="6 3.5 10.5 8 6 12.5"></polyline></svg>
+              </button>
             </div>
           </div>
           <p id="summary" class="summary"></p>
@@ -73,24 +81,63 @@
     </div>
   </main>
 
-  <button id="btn-theme" class="theme-btn" type="button" data-i18n-aria-label="themeToggleTitle" data-i18n-title="themeToggleTitle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
-    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="4"></circle>
-      <line x1="12" y1="2" x2="12" y2="5"></line>
-      <line x1="12" y1="19" x2="12" y2="22"></line>
-      <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
-      <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
-      <line x1="2" y1="12" x2="5" y2="12"></line>
-      <line x1="19" y1="12" x2="22" y2="12"></line>
-      <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
-      <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
-    </svg>
-    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-    </svg>
-  </button>
+  <div id="corner-controls" class="corner-controls">
+    <button id="btn-palette" class="theme-btn palette-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="theme-popover" data-i18n-aria-label="paletteBtnTitle" data-i18n-title="paletteBtnTitle" aria-label="Color theme" title="Color theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="8.5" cy="8.5" r="2.2"></circle>
+        <circle cx="15.5" cy="8.5" r="2.2"></circle>
+        <circle cx="8.5" cy="15.5" r="2.2"></circle>
+        <circle cx="15.5" cy="15.5" r="2.2"></circle>
+      </svg>
+    </button>
+    <button id="btn-theme" class="theme-btn" type="button" data-i18n-aria-label="themeToggleTitle" data-i18n-title="themeToggleTitle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <line x1="12" y1="2" x2="12" y2="5"></line>
+        <line x1="12" y1="19" x2="12" y2="22"></line>
+        <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+        <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+        <line x1="2" y1="12" x2="5" y2="12"></line>
+        <line x1="19" y1="12" x2="22" y2="12"></line>
+        <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+        <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div id="theme-popover" class="theme-popover" role="radiogroup" data-i18n-aria-label="ariaPaletteMenu" aria-label="Choose color theme" hidden>
+    <button class="palette-option" type="button" role="radio" aria-checked="true" data-palette-option="classic">
+      <span class="palette-swatch swatch-classic" aria-hidden="true"></span>
+      <span class="palette-name" data-i18n="paletteClassic">Classic</span>
+      <span class="palette-check" aria-hidden="true"></span>
+    </button>
+    <button class="palette-option" type="button" role="radio" aria-checked="false" data-palette-option="abyss">
+      <span class="palette-swatch swatch-abyss" aria-hidden="true"></span>
+      <span class="palette-name" data-i18n="paletteAbyss">Ocean</span>
+      <span class="palette-check" aria-hidden="true"></span>
+    </button>
+    <button class="palette-option" type="button" role="radio" aria-checked="false" data-palette-option="forest">
+      <span class="palette-swatch swatch-forest" aria-hidden="true"></span>
+      <span class="palette-name" data-i18n="paletteForest">Forest</span>
+      <span class="palette-check" aria-hidden="true"></span>
+    </button>
+    <button class="palette-option" type="button" role="radio" aria-checked="false" data-palette-option="amber">
+      <span class="palette-swatch swatch-amber" aria-hidden="true"></span>
+      <span class="palette-name" data-i18n="paletteAmber">Amber</span>
+      <span class="palette-check" aria-hidden="true"></span>
+    </button>
+    <button class="palette-option" type="button" role="radio" aria-checked="false" data-palette-option="dusk">
+      <span class="palette-swatch swatch-dusk" aria-hidden="true"></span>
+      <span class="palette-name" data-i18n="paletteDusk">Dusk</span>
+      <span class="palette-check" aria-hidden="true"></span>
+    </button>
+  </div>
 
   <div id="undo-toast" class="undo-toast" role="status" aria-live="polite" hidden>
+    <span id="undo-toast-progress" class="undo-toast-progress" aria-hidden="true"></span>
     <span id="undo-toast-text" class="undo-toast-text"></span>
     <button id="btn-undo-remove" class="undo-toast-btn" type="button" data-i18n="undoBtn">Undo</button>
   </div>

@@ -3,10 +3,13 @@
 
   const STORAGE_CACHE_KEY = 'activityCache';
   const STORAGE_THEME_KEY = 'themePref';
+  const STORAGE_PALETTE_KEY = 'palettePref';
   const STORAGE_LIB_TAB_KEY = 'libraryTabPref';
   const STORAGE_CLOCK_SEC_KEY = 'clockSecondsPref';
   const STORAGE_HIDDEN_SITES_KEY = 'hiddenTopSites';
   const STORAGE_TOPSITES_CACHE_KEY = 'topSitesCache';
+
+  const VALID_PALETTES = new Set(['classic', 'abyss', 'forest', 'amber', 'dusk']);
 
   const CACHE_VERSION = 1;
   const BATCH_SIZE = 64;
@@ -18,7 +21,7 @@
   const BUCKET_MINUTES = 5;
   const MIN_THRESHOLD_REF = 8;
   const MAX_TOP_SITES = 16;
-  const MAX_DAY_HISTORY = 100;
+  const HISTORY_RENDER_CHUNK = 100;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const hasChrome = typeof chrome !== 'undefined';
@@ -143,8 +146,11 @@
     btnLibBookmarks: document.getElementById('btn-lib-bookmarks'),
     btnLibHistory: document.getElementById('btn-lib-history'),
     libraryBody: document.getElementById('library-body'),
+    btnPalette: document.getElementById('btn-palette'),
+    themePopover: document.getElementById('theme-popover'),
     btnTheme: document.getElementById('btn-theme'),
     undoToast: document.getElementById('undo-toast'),
+    undoToastProgress: document.getElementById('undo-toast-progress'),
     undoToastText: document.getElementById('undo-toast-text'),
     btnUndoRemove: document.getElementById('btn-undo-remove'),
     tooltip: document.getElementById('tooltip')
@@ -153,6 +159,9 @@
   let oceanController = null;
   let clockTimerId = null;
   let undoTimerId = null;
+  let undoDeadlineMs = 0;
+  let undoRemainingMs = 0;
+  let undoPaused = false;
   const dayHistoryCache = new Map();
 
   function createEmptyCache() {
@@ -345,7 +354,7 @@
     return fallback ? fallback[0].toUpperCase() : '·';
   }
 
-  function buildIconNode(url, title) {
+  function buildIconNode(url, title, lazy) {
     const box = document.createElement('span');
     box.className = 'site-icon-box';
 
@@ -359,6 +368,9 @@
       img.className = 'site-favicon';
       img.alt = '';
       img.decoding = 'async';
+      if (lazy) {
+        img.loading = 'lazy';
+      }
       monogram.hidden = true;
       img.addEventListener('error', () => {
         img.hidden = true;
@@ -452,6 +464,8 @@
   const state = {
     cache: createEmptyCache(),
     theme: getSystemTheme(),
+    palette: 'classic',
+    isPaletteOpen: false,
     hasManualTheme: false,
     showSeconds: false,
     selectedYear: initialToday.getFullYear(),
@@ -468,6 +482,7 @@
     bookmarksLoadSeq: 0,
     selectedHistoryDateKey: toLocalDateKey(initialToday),
     dayHistoryItems: [],
+    historyRenderedCount: 0,
     hasLoadedDayHistory: false,
     loadedHistoryDateKey: null,
     todayHistoryStale: false,
@@ -562,6 +577,33 @@
     }
   }
 
+  function applyPalette(palette, persist) {
+    const next = VALID_PALETTES.has(palette) ? palette : 'classic';
+    state.palette = next;
+    document.documentElement.dataset.palette = next;
+
+    const options = el.themePopover.querySelectorAll('[data-palette-option]');
+    for (let i = 0; i < options.length; i += 1) {
+      const opt = options[i];
+      opt.setAttribute('aria-checked', String(opt.dataset.paletteOption === next));
+    }
+
+    if (oceanController && typeof oceanController.setPalette === 'function') {
+      oceanController.setPalette(next);
+    }
+
+    if (persist) {
+      persistSetting(STORAGE_PALETTE_KEY, next);
+    }
+  }
+
+  function setPaletteMenuOpen(open) {
+    const next = Boolean(open);
+    state.isPaletteOpen = next;
+    el.themePopover.hidden = !next;
+    el.btnPalette.setAttribute('aria-expanded', String(next));
+  }
+
   // ── Top Sites ──────────────────────────────────────────────────────────
 
   function normalizeTopSitesCache(raw, hiddenHosts) {
@@ -605,6 +647,10 @@
       clearTimeout(undoTimerId);
       undoTimerId = null;
     }
+    undoDeadlineMs = 0;
+    undoRemainingMs = 0;
+    undoPaused = false;
+    el.undoToastProgress.classList.remove('is-running', 'is-paused');
     state.lastRemovedSite = null;
     el.undoToast.hidden = true;
   }
@@ -618,7 +664,36 @@
     const siteLabel = title || hostKey;
     el.undoToastText.textContent = t('toastRemoved', siteLabel, 'Removed ' + siteLabel);
     el.undoToast.hidden = false;
+    el.undoToastProgress.classList.remove('is-running', 'is-paused');
+    void el.undoToastProgress.offsetWidth;
+    el.undoToastProgress.classList.add('is-running');
+    undoPaused = false;
+    undoRemainingMs = UNDO_TOAST_MS;
+    undoDeadlineMs = Date.now() + UNDO_TOAST_MS;
     undoTimerId = setTimeout(hideUndoToast, UNDO_TOAST_MS);
+  }
+
+  function pauseUndoToast() {
+    if (el.undoToast.hidden || undoPaused) {
+      return;
+    }
+    if (undoTimerId !== null) {
+      clearTimeout(undoTimerId);
+      undoTimerId = null;
+    }
+    undoRemainingMs = Math.max(200, undoDeadlineMs - Date.now());
+    undoPaused = true;
+    el.undoToastProgress.classList.add('is-paused');
+  }
+
+  function resumeUndoToast() {
+    if (el.undoToast.hidden || !undoPaused) {
+      return;
+    }
+    undoPaused = false;
+    el.undoToastProgress.classList.remove('is-paused');
+    undoDeadlineMs = Date.now() + undoRemainingMs;
+    undoTimerId = setTimeout(hideUndoToast, undoRemainingMs);
   }
 
   function undoHideTopSite() {
@@ -873,7 +948,7 @@
       const dayStartMs = dayStartDate.getTime();
       const dayEndMs = addDays(dayStartDate, 1).getTime();
 
-      const items = await chrome.history.search({ text: '', startTime: dayStartMs, maxResults: 2000 });
+      const items = await chrome.history.search({ text: '', startTime: dayStartMs, maxResults: 100000 });
       if (seq !== state.historyLoadSeq) {
         return;
       }
@@ -940,8 +1015,7 @@
       }
 
       results.sort((a, b) => b.visitTime - a.visitTime);
-      const sliced = results.slice(0, MAX_DAY_HISTORY);
-      state.dayHistoryItems = sliced;
+      state.dayHistoryItems = results;
       state.loadedHistoryDateKey = dateKey;
       state.hasLoadedDayHistory = true;
 
@@ -953,7 +1027,7 @@
           const oldest = dayHistoryCache.keys().next().value;
           dayHistoryCache.delete(oldest);
         }
-        dayHistoryCache.set(dateKey, sliced);
+        dayHistoryCache.set(dateKey, results);
       }
     } catch (_err) {
       if (seq !== state.historyLoadSeq) {
@@ -1151,7 +1225,7 @@
           label.className = 'site-label';
           label.textContent = title;
 
-          link.appendChild(buildIconNode(node.url, title));
+          link.appendChild(buildIconNode(node.url, title, true));
           link.appendChild(label);
           grid.appendChild(link);
         }
@@ -1189,30 +1263,46 @@
 
     const list = document.createElement('div');
     list.className = 'history-grid';
-
-    for (let i = 0; i < state.dayHistoryItems.length; i += 1) {
-      const item = state.dayHistoryItems[i];
-      const title = (item.title || '').trim() || getHostnameLabel(item.url);
-      const link = document.createElement('a');
-      link.className = 'history-item';
-      link.href = item.url;
-      link.title = title + '\n' + item.url;
-
-      const label = document.createElement('span');
-      label.className = 'site-label';
-      label.textContent = title;
-
-      const time = document.createElement('span');
-      time.className = 'history-time';
-      time.textContent = typeof item.visitTime === 'number' ? formatClockTime(item.visitTime) : '';
-
-      link.appendChild(buildIconNode(item.url, title));
-      link.appendChild(label);
-      link.appendChild(time);
-      list.appendChild(link);
-    }
-
+    state.historyRenderedCount = 0;
+    appendHistoryChunk(list);
     el.libraryBody.replaceChildren(list);
+    el.libraryBody.scrollTop = 0;
+  }
+
+  function createHistoryItemNode(item) {
+    const title = (item.title || '').trim() || getHostnameLabel(item.url);
+    const link = document.createElement('a');
+    link.className = 'history-item';
+    link.href = item.url;
+    link.title = title + '\n' + item.url;
+
+    const label = document.createElement('span');
+    label.className = 'site-label';
+    label.textContent = title;
+
+    const time = document.createElement('span');
+    time.className = 'history-time';
+    time.textContent = typeof item.visitTime === 'number' ? formatClockTime(item.visitTime) : '';
+
+    link.appendChild(buildIconNode(item.url, title, true));
+    link.appendChild(label);
+    link.appendChild(time);
+    return link;
+  }
+
+  function appendHistoryChunk(listEl) {
+    const total = state.dayHistoryItems.length;
+    const start = state.historyRenderedCount;
+    if (!listEl || start >= total) {
+      return;
+    }
+    const end = Math.min(total, start + HISTORY_RENDER_CHUNK);
+    const frag = document.createDocumentFragment();
+    for (let i = start; i < end; i += 1) {
+      frag.appendChild(createHistoryItemNode(state.dayHistoryItems[i]));
+    }
+    listEl.appendChild(frag);
+    state.historyRenderedCount = end;
   }
 
   // ── Monthly Heatmap ────────────────────────────────────────────────────
@@ -1506,7 +1596,29 @@
       hideTopSite(removeBtn.dataset.host, removeBtn.dataset.title || removeBtn.dataset.host);
     });
 
+    el.libraryBody.addEventListener('scroll', () => {
+      if (state.libraryTab !== 'history' || state.historyRenderedCount >= state.dayHistoryItems.length) {
+        return;
+      }
+      if (el.libraryBody.scrollTop + el.libraryBody.clientHeight >= el.libraryBody.scrollHeight - 200) {
+        appendHistoryChunk(el.libraryBody.querySelector('.history-grid'));
+      }
+    }, { passive: true });
+
     el.btnUndoRemove.addEventListener('click', undoHideTopSite);
+
+    el.undoToast.addEventListener('mouseenter', pauseUndoToast);
+    el.undoToast.addEventListener('mouseleave', () => {
+      if (!el.undoToast.contains(document.activeElement)) {
+        resumeUndoToast();
+      }
+    });
+    el.undoToast.addEventListener('focusin', pauseUndoToast);
+    el.undoToast.addEventListener('focusout', (event) => {
+      if (!el.undoToast.contains(event.relatedTarget)) {
+        resumeUndoToast();
+      }
+    });
 
     el.prevHistoryDay.addEventListener('click', () => {
       shiftHistoryDay(-1);
@@ -1526,6 +1638,29 @@
         return;
       }
       selectHistoryDate(cell.dataset.date, { openTab: true, syncCalendar: false });
+    });
+
+    el.btnPalette.addEventListener('click', () => {
+      setPaletteMenuOpen(!state.isPaletteOpen);
+    });
+
+    el.themePopover.addEventListener('click', (event) => {
+      const opt = event.target.closest('.palette-option[data-palette-option]');
+      if (!opt) {
+        return;
+      }
+      applyPalette(opt.dataset.paletteOption, true);
+      setPaletteMenuOpen(false);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!state.isPaletteOpen) {
+        return;
+      }
+      if (el.themePopover.contains(event.target) || el.btnPalette.contains(event.target)) {
+        return;
+      }
+      setPaletteMenuOpen(false);
     });
 
     el.btnTheme.addEventListener('click', () => {
@@ -1581,9 +1716,16 @@
       if (event.altKey || event.ctrlKey || event.metaKey) {
         return;
       }
-      if (event.key === 'Escape' && !el.undoToast.hidden) {
-        hideUndoToast();
-        return;
+      if (event.key === 'Escape') {
+        if (state.isPaletteOpen) {
+          setPaletteMenuOpen(false);
+          el.btnPalette.focus();
+          return;
+        }
+        if (!el.undoToast.hidden) {
+          hideUndoToast();
+          return;
+        }
       }
       if (event.key === 'ArrowLeft') {
         shiftMonth(-1);
@@ -1628,6 +1770,7 @@
         const stored = await chrome.storage.local.get([
           STORAGE_CACHE_KEY,
           STORAGE_THEME_KEY,
+          STORAGE_PALETTE_KEY,
           STORAGE_LIB_TAB_KEY,
           STORAGE_CLOCK_SEC_KEY,
           STORAGE_HIDDEN_SITES_KEY,
@@ -1643,6 +1786,9 @@
         if (stored[STORAGE_THEME_KEY] === 'dark' || stored[STORAGE_THEME_KEY] === 'light') {
           state.hasManualTheme = true;
           state.theme = stored[STORAGE_THEME_KEY];
+        }
+        if (VALID_PALETTES.has(stored[STORAGE_PALETTE_KEY])) {
+          state.palette = stored[STORAGE_PALETTE_KEY];
         }
         if (
           stored[STORAGE_LIB_TAB_KEY] === 'topsites' ||
@@ -1660,9 +1806,10 @@
     }
 
     applyTheme(state.theme, false);
+    applyPalette(state.palette, false);
 
     if (window.CharacterOcean && el.oceanCanvas) {
-      oceanController = window.CharacterOcean.create(el.oceanCanvas, state.theme);
+      oceanController = window.CharacterOcean.create(el.oceanCanvas, state.theme, state.palette);
     }
 
     updateClock();

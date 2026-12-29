@@ -18,12 +18,12 @@
 ## 2. 代码结构与已知耦合点（改之前先看）
 
 - `newtab.js`（约 1700 行）：**单个 IIFE**，不导出全局对象。所有功能共享内部的 `state`、`el` 缓存、`bindEvents()`、`init()`。两个 Agent **不要同时改 `newtab.js`**。
-  - 与海洋的接口：创建时调用 `window.CharacterOcean.create(canvas, theme)`，保存返回的控制器并在主题切换时调用 `controller.setTheme(nextTheme)`。若需扩展接口（如暂停/画质/模式），改 `ocean.js` 的一方负责保持 `create` / `setTheme` / `destroy` 向后兼容。
+  - 与海洋的接口：创建时调用 `window.CharacterOcean.create(canvas, theme, palette)`，保存返回的控制器并在主题/配色切换时调用 `controller.setTheme(nextTheme)` / `controller.setPalette(nextPalette)`。若需扩展接口（如暂停/画质/模式），改 `ocean.js` 的一方负责保持 `create` / `setTheme` / `setPalette` / `destroy` 向后兼容。
   - 所有 `chrome.*` 能力均有 `hasXxx` 存在性判断，新增 `chrome` API 调用也要保留非扩展环境（普通网页打开 `newtab.html`）下的降级逻辑。
-- `ocean.js`（约 1100 行）：独立 IIFE，只暴露 `window.CharacterOcean.create(canvas, initialTheme)`，返回 `{ setTheme, destroy }`。
-  - **色板硬编码**：`PALETTES.dark` / `PALETTES.light` 在 `ocean.js` 顶部，不读 CSS 变量；改主题配色需同步这里。
-  - **中心避让区写死**：鲸鱼绕开面板的椭圆参数写为视口中心的 `width * 0.33`、`height * 0.23`（`stepSimulation` 内）。若改 `.dashboard` 的尺寸/位置/居中方式，需要同步改这里。
-  - **点击排除选择器写死**：`onPointerDown` 里用 `event.target.closest('#dashboard, #btn-theme, #undo-toast')` 防止点 UI 时激起水波。若在 `#dashboard` 外新增按钮/悬浮组件，必须把这个选择器一并更新（`#tooltip` 是 `pointer-events: none` 不受影响）。
+- `ocean.js`（约 1700 行）：独立 IIFE，只暴露 `window.CharacterOcean.create(canvas, initialTheme, initialPalette)`，返回 `{ setTheme, setPalette, destroy }`。
+  - **色板硬编码**：`PALETTES.{classic,abyss,forest,amber,dusk}.{dark,light}` 在 `ocean.js` 顶部，不读 CSS 变量；改主题配色需同步这里。
+  - **中心避让区写死**：鲸鱼绕开面板的椭圆参数默认按视口中心的 `width * 0.33`、`height * 0.23` 计算（`stepSimulation` 内，若测到 `#dashboard` 会自适应贴合面板尺寸）。
+  - **点击排除选择器写死**：`onPointerDown` 里用 `event.target.closest('#dashboard, #corner-controls, #btn-theme, #theme-popover, #undo-toast')` 防止点 UI 时激起水波。若在 `#dashboard` 外新增按钮/悬浮组件，必须把这个选择器一并更新（`#tooltip` 是 `pointer-events: none` 不受影响）。
   - **性能约束**：保持约 30fps 上限（`MIN_FRAME_MS`）、固定步长物理积分、后台标签页暂停、`prefers-reduced-motion` 静态降级、`destroy()` 清理全部事件与 `ResizeObserver`。
 - `newtab.css`：深色变量**重复定义在两处**——`@media (prefers-color-scheme: dark)` 下的 `:root:not([data-theme="light"])` 和 `html[data-theme="dark"]`（主题按钮图标显隐同理）。改深色样式必须两处同步。桌面布局断点是 `841px`（`min-width: 841px` 有等高拉伸特殊规则）。
 
