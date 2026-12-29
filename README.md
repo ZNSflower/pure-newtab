@@ -1,4 +1,4 @@
-# Pure Blank New Tab / 纯净空标签页
+# Pure New Tab / 纯净新标签页
 
 Ultra-lightweight, 100% offline Manifest V3 New Tab extension for Microsoft Edge and Chromium-based browsers — zero network requests, zero third-party dependencies, and zero background Service Worker.
 
@@ -23,7 +23,7 @@ Ultra-lightweight, 100% offline Manifest V3 New Tab extension for Microsoft Edge
 ### Installation
 
 1. **Download**:
-   - Grab `pure-blank-newtab-v1.5.0.zip` from [Releases](https://github.com/ZNSflower/pure-blank-newtab/releases) and extract it to a permanent folder (do **not** delete the folder after installation), **or** download/clone this repository directly (`manifest.json` sits at the repo root).
+   - Grab `pure-newtab-v1.5.0.zip` from [Releases](https://github.com/ZNSflower/pure-newtab/releases) and extract it to a permanent folder (do **not** delete the folder after installation), **or** download/clone this repository directly (`manifest.json` sits at the repo root).
 2. **Open Extensions**:
    - Visit `edge://extensions/` in Edge (or `chrome://extensions/` in Chrome/Brave) and turn on **Developer mode**.
 3. **Load Unpacked**:
@@ -50,7 +50,7 @@ Ultra-lightweight, 100% offline Manifest V3 New Tab extension for Microsoft Edge
 ### Project Structure
 
 ```text
-pure-blank-newtab/
+pure-newtab/
 ├── manifest.json
 ├── newtab.html
 ├── newtab.css
@@ -94,7 +94,7 @@ pure-blank-newtab/
 
 ### 安装与升级（v1.5.0）
 
-1. **获取文件**：前往 [Releases](https://github.com/ZNSflower/pure-blank-newtab/releases) 下载 `pure-blank-newtab-v1.5.0.zip` 并**全部解压缩**到不会误删的固定目录（安装后请勿删除该文件夹），或直接下载本仓库源码（`manifest.json` 位于根目录）。
+1. **获取文件**：前往 [Releases](https://github.com/ZNSflower/pure-newtab/releases) 下载 `pure-newtab-v1.5.0.zip` 并**全部解压缩**到不会误删的固定目录（安装后请勿删除该文件夹），或直接下载本仓库源码（`manifest.json` 位于根目录）。
 2. **开启开发者模式**：在 Edge 地址栏输入 `edge://extensions/` 回车（Chrome 为 `chrome://extensions/`），开启 **开发人员模式**。
 3. **加载扩展**：点击 **加载解压缩的扩展**，选择包含 `manifest.json` 的文件夹。
 4. **确认启用**：新开一个标签页，在浏览器提示中点击 **保持更改** 即可。

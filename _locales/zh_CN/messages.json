@@ -1,6 +1,6 @@
 {
   "dateFormatStyle": { "message": "zh" },
-  "extName": { "message": "纯净空标签页" },
+  "extName": { "message": "纯净新标签页" },
   "extDescription": { "message": "绝对轻量、完全离线的极简新标签页，内置方块海洋背景、时间、常访网站、收藏栏/浏览记录与浏览频率热力图。" },
   "pageTitle": { "message": "新标签页" },
   "ariaClockSection": { "message": "当前时间" },

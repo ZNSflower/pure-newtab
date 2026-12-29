@@ -1,6 +1,6 @@
 {
   "dateFormatStyle": { "message": "intl" },
-  "extName": { "message": "Pure Blank New Tab" },
+  "extName": { "message": "Pure New Tab" },
   "extDescription": { "message": "Ultra-lightweight, 100% offline minimal new tab with a pixel-ocean background, clock, top sites, bookmarks/history, and activity heatmap." },
   "pageTitle": { "message": "New Tab" },
   "ariaClockSection": { "message": "Current time" },
