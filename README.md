@@ -1,107 +1,42 @@
-# Pure New Tab / 纯净新标签页
+# Pure New Tab · 纯净新标签页
 
-Ultra-lightweight, 100% offline Manifest V3 New Tab extension for Microsoft Edge and Chromium-based browsers — zero network requests, zero third-party dependencies, and zero background Service Worker.
+[简体中文](README.md) · [English](README.en.md)
 
-> [English](#english) · [简体中文](#简体中文)
+极简、完全离线的浏览器新标签页扩展（Manifest V3），适配 Microsoft Edge、Chrome 等 Chromium 浏览器。零联网请求、零第三方依赖、无后台 Service Worker。
 
----
+<!-- 截图位置：添加预览图后在此插入，例如 ![预览](screenshot.png) -->
 
-## English
+## 功能亮点
 
-### Features
+- **三板块 Bento 布局**：左侧为时钟与月度热力图，右侧为常用列表面板，紧凑居中。
+  - **时钟**：等宽数字显示，点击切换是否显示秒数并记住偏好；标签页切到后台自动暂停计时。
+  - **常访 / 收藏 / 历史（三合一）**：
+    - **常访**：2 列 × 8 行共 16 格，桌面端铺满不滚动；优先读取浏览器常访网站，不足时按本地历史访问频次补齐；内置本地缓存秒开；图标优先走浏览器离线缓存，缺失时回退首字母角标；悬停点 `×` 隐藏并自动补位，底部弹出 4 秒「撤销」提示（可按 `Esc` 关闭）。
+    - **收藏**：保留收藏夹栏原始顺序，支持进入多层子文件夹与返回上级；切回标签页自动静默刷新并保持当前目录。
+    - **历史**：按天查看浏览记录（最多 100 条，显示 `HH:MM` 时间），`‹` / `›` 逐日切换，点日期标题回到今天；往日记录缓存秒开。
+  - **月度浏览热力图**：基于本地历史增量统计访问次数与估算活跃时长（本地时区，自动排除扩展页、新标签页等内部页面及子框架自动跳转）；支持 `←` / `→` 翻月、悬停查看详情、点击日期直达当天历史，点月份标题回到本月。
+- **30fps 像素方块海洋背景**：纯 Canvas 2D 绘制的鲸鱼与鱼群。点击空白背景激起水波并惊散附近鱼群，移动鼠标也会轻柔驱散；限制 30fps 省电渲染，后台自动暂停，尊重系统「减弱动态效果」设置。
+- **深浅双主题**：默认跟随系统，右下角一键切换并记忆；深色为纯灰 `#202020`（无渐变），浅色为留白纸感。
 
-- **Optically Aligned 3-Card Bento Layout** (`300px` left column + `492px` right column):
-  1. **Clock**: Tabular numerals with optically centered colons; click to toggle seconds (`HH:MM` / `HH:MM:SS`) with preference persisted; automatically pauses timers when the tab is hidden.
-  2. **Top Sites / Bookmarks / History (3-in-1)**:
-     - **Top Sites**: 8×2 full-height grid (up to 16 sites, zero scrolling on desktop) with stale-while-revalidate local cache for instant first-frame render; combines `chrome.topSites` with local domain-frequency backfill (preferring root homepages), offline `_favicon` icons with monogram fallback, and hover-revealed `×` removal with a fleeting 4-second **Undo** toast (`Esc` to dismiss).
-     - **Bookmarks**: Preserves your Bookmarks Bar order, supports nested subfolder navigation (`‹ Folder`), and silently refreshes on tab visibility while keeping your opened folder path.
-     - **History**: Focused single-day view (up to 100 entries with local `HH:MM` timestamps), `‹ Today ›` day switcher, instant session cache for past days, and direct jump from any heatmap date.
-  3. **Monthly Browsing Activity Heatmap**: 7-column calendar heatmap powered by incremental local `chrome.history` indexing and `chrome.storage.local` caching (active days, visit count, estimated active hours), hover tooltips, `←` / `→` month navigation, and click-to-jump into that day's History.
-- **30fps Pixel-Ocean Background**: Pure offline Canvas 2D simulation rendered with multi-shade rounded squares, featuring swimming whales and schooling fish. Clicking the empty background creates water ripples that interact with and scatter nearby fish (moving the cursor also gently scatters fish); capped at 30fps, pauses in background tabs, and respects `prefers-reduced-motion`.
-- **Light & Dark Themes**: Follows system preference by default with a bottom-right one-click toggle; Dark mode uses flat neutral Edge gray (`#202020`, zero gradients).
+## 安装与升级
 
-### Installation
+1. **获取文件**：前往 [Releases](https://github.com/ZNSflower/pure-newtab/releases/latest) 下载最新的 `pure-newtab-*.zip` 并**完整解压**到固定目录（安装后请勿移动或删除），或直接下载本仓库源码（`manifest.json` 位于根目录）。
+2. **开启开发者模式**：Edge 地址栏输入 `edge://extensions/`（Chrome 为 `chrome://extensions/`），开启「开发人员模式」。
+3. **加载扩展**：点击「加载解压缩的扩展」，选择包含 `manifest.json` 的文件夹。
+4. **确认启用**：新开一个标签页，在浏览器提示中点击「保持更改」。
 
-1. **Download**:
-   - Grab `pure-newtab-v1.5.0.zip` from [Releases](https://github.com/ZNSflower/pure-newtab/releases) and extract it to a permanent folder (do **not** delete the folder after installation), **or** download/clone this repository directly (`manifest.json` sits at the repo root).
-2. **Open Extensions**:
-   - Visit `edge://extensions/` in Edge (or `chrome://extensions/` in Chrome/Brave) and turn on **Developer mode**.
-3. **Load Unpacked**:
-   - Click **Load unpacked** and select the folder containing `manifest.json`.
-4. **Confirm**:
-   - Open a new tab and click **Keep changes** when prompted by the browser.
+**升级方法**：用新版文件覆盖原文件夹，在扩展管理页点击「重新加载」即可。
 
-**Upgrading**: Replace the files in your extension folder with the new version, then click **Reload** on the extension card in `edge://extensions/`.
+## 隐私与权限
 
-### Privacy & Security
+- **完全离线**：严格 CSP 禁用一切外部网络连接与资源加载；无 `host_permissions`、无后台 Service Worker，仅在打开新标签页时运行。
+- 仅申请 5 项纯本地权限：
+  - `history`：计算活动热力图、当日历史列表及常访网站补齐。
+  - `storage`：本地保存活动缓存、主题、列表与秒数偏好、隐藏的常访网站。
+  - `topSites`：显示浏览器常访网站。
+  - `bookmarks`：读取收藏夹栏与子文件夹。
+  - `favicon`：通过浏览器内置 `/_favicon/` 离线加载网站图标。
 
-- **100% Offline**: Strict Content Security Policy:
-  ```text
-  default-src 'none'; script-src 'self'; object-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none';
-  ```
-- **Zero Background Worker & Zero `host_permissions`**: Only runs while a New Tab page is open.
-- **Local-Only Permissions**:
-  - `history` — compute local daily activity heatmap, daily history list, and Top Sites domain backfill.
-  - `storage` — persist daily activity cache, theme, tab/clock preferences, hidden Top Sites, and Top Sites cache locally.
-  - `topSites` — display your browser's most visited sites.
-  - `bookmarks` — render your Bookmarks Bar and subfolders.
-  - `favicon` — load cached site icons offline via `/_favicon/`.
+## 开源许可
 
-### Project Structure
-
-```text
-pure-newtab/
-├── manifest.json
-├── newtab.html
-├── newtab.css
-├── newtab.js
-├── ocean.js
-├── icons/
-│   ├── icon16.png
-│   ├── icon48.png
-│   └── icon128.png
-├── _locales/
-│   ├── en/messages.json
-│   ├── zh_CN/messages.json
-│   └── zh_TW/messages.json
-├── README.md
-├── LICENSE
-└── .gitignore
-```
-
-### License
-
-Released under the [MIT License](LICENSE).
-
----
-
-## 简体中文
-
-一个绝对轻量、完全离线的极简 Microsoft Edge / Chrome 新标签页扩展（Manifest V3），零联网请求、零第三方依赖、无后台 Service Worker。
-
-### 功能亮点
-
-- **光学对齐三板块 Bento 布局**（左栏 `300px` + 右栏 `492px`）：
-  1. **时间**：等宽数字与光学居中冒号；点击切换是否显示秒数并记住偏好，切后台自动暂停计时。
-  2. **常访 / 收藏 / 历史（三合一）**：
-     - **常访**：8×2 铺满不滚动（最多 16 个网站），内置本地缓存首帧秒开无闪烁；优先读取 `topSites` 并按域名去重，不足部分自动从本地历史按访问量补齐并优先选用站点头页；鼠标悬停右侧出现 `×` 隐藏并自动补位，底部短暂弹出 4 秒 **撤销** 提示（支持一键恢复或按 `Esc` 关闭）；图标走离线 `/_favicon/` 缓存，缺失时回退首字母角标。
-     - **收藏**：保留收藏夹栏原始顺序，支持进入多层子文件夹与返回上级；切回标签页时自动静默刷新并保持当前目录。
-     - **历史**：聚焦单日浏览记录（最多 100 条，显示本地 `HH:MM` 时间），右上角 `‹ 今天 ›` 逐日切换，往日记录会话内缓存秒开，点击左侧热力图任意日期也可直接跳转到当日历史。
-  3. **月度浏览频率热力图**：7 列月历热力图，基于本地 `chrome.history` 增量统计与 `chrome.storage.local` 缓存（活跃天数、访问次数、估算时长），支持 `←` / `→` 翻月、悬浮查看详情与点击直达当日历史。
-- **30fps 方块海洋背景**：纯离线 Canvas 2D 渲染，由不同深浅的细密圆角方格子组成游动的鲸鱼与鱼群；点击空白背景可激起水波并与鱼群交互（惊散附近鱼群，移动鼠标也会轻柔驱散并留下尾迹），限制在 30fps 省电渲染，后台自动暂停，尊重系统减弱动态效果设置。
-- **深浅双主题**：默认跟随系统，右下角按钮一键切换并记住偏好；深色为与 Edge 浏览器一致的纯灰 `#202020`（无渐变），浅色为留白纸感。
-
-### 安装与升级（v1.5.0）
-
-1. **获取文件**：前往 [Releases](https://github.com/ZNSflower/pure-newtab/releases) 下载 `pure-newtab-v1.5.0.zip` 并**全部解压缩**到不会误删的固定目录（安装后请勿删除该文件夹），或直接下载本仓库源码（`manifest.json` 位于根目录）。
-2. **开启开发者模式**：在 Edge 地址栏输入 `edge://extensions/` 回车（Chrome 为 `chrome://extensions/`），开启 **开发人员模式**。
-3. **加载扩展**：点击 **加载解压缩的扩展**，选择包含 `manifest.json` 的文件夹。
-4. **确认启用**：新开一个标签页，在浏览器提示中点击 **保持更改** 即可。
-
-**升级方法**：用新版文件覆盖原文件夹，在 `edge://extensions/` 中点击 **重新加载** 即可。
-
-### 隐私与说明
-
-- **绝对离线**：仅申请 `history`、`storage`、`topSites`、`bookmarks`、`favicon` 五项纯本地权限，无 `host_permissions`、无后台 Service Worker，严格 CSP 禁用一切外部网络连接。
-- 统计按本地时区计算，自动过滤 `chrome-extension://`、`edge://newtab`、`about:blank` 与 `auto_subframe` 子框架跳转。
-- 本项目基于 [MIT License](LICENSE) 开源。
+基于 [MIT License](LICENSE) 开源。
