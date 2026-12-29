@@ -17,7 +17,7 @@ Ultra-lightweight, 100% offline Manifest V3 New Tab extension for Microsoft Edge
      - **Bookmarks**: Preserves your Bookmarks Bar order, supports nested subfolder navigation (`‹ Folder`), and silently refreshes on tab visibility while keeping your opened folder path.
      - **History**: Focused single-day view (up to 100 entries with local `HH:MM` timestamps), `‹ Today ›` day switcher, instant session cache for past days, and direct jump from any heatmap date.
   3. **Monthly Browsing Activity Heatmap**: 7-column calendar heatmap powered by incremental local `chrome.history` indexing and `chrome.storage.local` caching (active days, visit count, estimated active hours), hover tooltips, `←` / `→` month navigation, and click-to-jump into that day's History.
-- **30fps Pixel-Ocean Background**: 100% original offline Canvas 2D simulation featuring multi-shade rounded squares, schooling fish, articulated swimmers, and interactive wake ripples — capped at 30fps, pauses in background tabs, and respects `prefers-reduced-motion`.
+- **30fps Pixel-Ocean Background**: Pure offline Canvas 2D simulation rendered with multi-shade rounded squares, featuring swimming whales and schooling fish. Clicking the empty background creates water ripples that interact with and scatter nearby fish (moving the cursor also gently scatters fish); capped at 30fps, pauses in background tabs, and respects `prefers-reduced-motion`.
 - **Light & Dark Themes**: Follows system preference by default with a bottom-right one-click toggle; Dark mode uses flat neutral Edge gray (`#202020`, zero gradients).
 
 ### Installation
@@ -69,10 +69,9 @@ pure-newtab/
 └── .gitignore
 ```
 
-### Acknowledgments & License
+### License
 
-- Visual composition of the ambient background was inspired by [jiezi1234/character-ocean](https://github.com/jiezi1234/character-ocean); `ocean.js` is an independent, lightweight offline Canvas 2D implementation written from scratch.
-- Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).
 
 ---
 
@@ -89,7 +88,7 @@ pure-newtab/
      - **收藏**：保留收藏夹栏原始顺序，支持进入多层子文件夹与返回上级；切回标签页时自动静默刷新并保持当前目录。
      - **历史**：聚焦单日浏览记录（最多 100 条，显示本地 `HH:MM` 时间），右上角 `‹ 今天 ›` 逐日切换，往日记录会话内缓存秒开，点击左侧热力图任意日期也可直接跳转到当日历史。
   3. **月度浏览频率热力图**：7 列月历热力图，基于本地 `chrome.history` 增量统计与 `chrome.storage.local` 缓存（活跃天数、访问次数、估算时长），支持 `←` / `→` 翻月、悬浮查看详情与点击直达当日历史。
-- **30fps 方块海洋背景**：纯原创离线 Canvas 2D 渲染，由不同深浅的细密圆角方格子组成游动轮廓、小鱼群与交互水波尾迹；限制在 30fps 省电渲染，后台自动暂停，尊重系统减弱动态效果设置。
+- **30fps 方块海洋背景**：纯离线 Canvas 2D 渲染，由不同深浅的细密圆角方格子组成游动的鲸鱼与鱼群；点击空白背景可激起水波并与鱼群交互（惊散附近鱼群，移动鼠标也会轻柔驱散并留下尾迹），限制在 30fps 省电渲染，后台自动暂停，尊重系统减弱动态效果设置。
 - **深浅双主题**：默认跟随系统，右下角按钮一键切换并记住偏好；深色为与 Edge 浏览器一致的纯灰 `#202020`（无渐变），浅色为留白纸感。
 
 ### 安装与升级（v1.5.0）
@@ -105,4 +104,4 @@ pure-newtab/
 
 - **绝对离线**：仅申请 `history`、`storage`、`topSites`、`bookmarks`、`favicon` 五项纯本地权限，无 `host_permissions`、无后台 Service Worker，严格 CSP 禁用一切外部网络连接。
 - 统计按本地时区计算，自动过滤 `chrome-extension://`、`edge://newtab`、`about:blank` 与 `auto_subframe` 子框架跳转。
-- 方块海洋背景构图灵感参考了 [jiezi1234/character-ocean](https://github.com/jiezi1234/character-ocean)，`ocean.js` 为完全从零编写的独立离线实现；本项目基于 [MIT License](LICENSE) 开源。
+- 本项目基于 [MIT License](LICENSE) 开源。
